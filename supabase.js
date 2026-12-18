@@ -52,6 +52,10 @@
       'cook': 'home cook',
       'waiter': 'waiter / server',
       'waiter/server': 'waiter / server',
+      'babysitter / nanny': 'babysitter',
+      'cleaner / housekeeping': 'cleaner',
+      'event decorator': 'decorator',
+      'makeup artist / beautician': 'makeup artist',
       'beautician': 'makeup artist'
     };
     return aliases[raw] || raw;
