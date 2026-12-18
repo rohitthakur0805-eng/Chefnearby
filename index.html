@@ -52,20 +52,32 @@ async function submitBooking(){
     toast(error.message||'Booking failed. Please try again.');
     if(button){button.disabled=false;button.textContent='Request Chef Options →'}
   }
-}function submitChefApplication(){
+}async function submitChefApplication(){
  const name=document.getElementById('chefName').value.trim();
- const phone=document.getElementById('chefPhone').value.trim().replace(/[\s()-]/g,'');
+ const phone=document.getElementById('chefPhone').value.trim().replace(/[\\s()-]/g,'');
  const city=document.getElementById('chefCity').value.trim();
  const experience=document.getElementById('chefExperience').value;
  const speciality=document.getElementById('chefSpeciality').value.trim();
  const workType=document.getElementById('chefWorkType').value;
  const details=document.getElementById('chefDetails').value.trim();
+ const button=document.querySelector('#join .submit');
  if(!name||!phone||!city||!experience||!speciality||!workType){toast('Please fill name, phone, city, role, experience and speciality.');return;}
- if(!/^\+?\d{10,15}$/.test(phone)){toast('Please enter a valid phone number.');return;}
- const message='Hi ChefNearby, I want to join as a chef/partner. Name: '+name+'. Phone: '+phone+'. City: '+city+'. Experience: '+experience+'. Speciality: '+speciality+'. Work type: '+workType+'. Details: '+(details||'Not provided');
- const wa=(window.CHEFNEARME&&window.CHEFNEARME.whatsapp||'').replace(/\D/g,'');
- if(!wa){toast('WhatsApp contact is not configured.');return;}
- window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(message),'_blank','noopener');
+ if(!/^\\+?\\d{10,15}$/.test(phone)){toast('Please enter a valid phone number.');return;}
+ if(!window.ChefNearbySupabase){toast('Application system is loading. Please refresh and try again.');return;}
+ if(button){button.disabled=true;button.textContent='Saving application…';}
+ try{
+   const result=await window.ChefNearbySupabase.submitProfessionalApplication({
+     name,phone,city,experience,speciality,role:workType,details
+   });
+   const wa=document.getElementById('waLink');
+   if(wa&&result.whatsappUrl){wa.href=result.whatsappUrl;wa.textContent='💬 Continue on WhatsApp';wa.target='_blank';}
+   toast('Application saved! Tap WhatsApp to send your details to ChefNearby.');
+   if(button)button.textContent='Application Saved ✓';
+ }catch(error){
+   console.error('ChefNearby partner application:',error);
+   toast(error.message||'Application could not be saved. Please try again.');
+   if(button){button.disabled=false;button.textContent='Apply to Join ChefNearby →';}
+ }
 }
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3500)}
 </script>
