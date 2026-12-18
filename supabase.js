@@ -188,6 +188,40 @@
         '. Details: ' + (details || 'Not provided');
       const wa = String(config.whatsapp || '').replace(/\\D/g, '');
       return { saved: true, whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
+    },
+
+    async submitEmployerJobRequest(job) {
+      const item = job || {};
+      const contactName = String(item.contactName || '').trim();
+      const businessName = String(item.businessName || '').trim();
+      const phone = String(item.phone || '').replace(/[\\s()-]/g, '');
+      const city = String(item.city || '').trim();
+      const role = String(item.role || '').trim();
+      const openings = Math.max(1, Math.min(500, Number(item.openings) || 1));
+      const salaryRange = String(item.salaryRange || '').trim();
+      const jobType = String(item.jobType || '').trim();
+      const jobDetails = String(item.jobDetails || '').trim();
+      if (!contactName || !city || !role) throw new Error('Please complete your name, city and staff role.');
+      if (!/^[+]?\\d{10,15}$/.test(phone)) throw new Error('Please enter a valid contact number.');
+      const { error } = await getClient().from('employer_job_requests').insert({
+        contact_name: contactName,
+        business_name: businessName || null,
+        phone, city, role, openings,
+        salary_range: salaryRange || null,
+        job_type: jobType || null,
+        job_details: jobDetails || null
+      });
+      if (error) {
+        console.error('ChefNearby employer request failed:', error);
+        throw new Error('Your hiring request could not be saved. Please try again.');
+      }
+      const message = 'Hi ChefNearby, I need to hire staff. Contact: ' + contactName +
+        '. Business: ' + (businessName || 'Not specified') + '. Phone: ' + phone +
+        '. City: ' + city + '. Role: ' + role + '. Openings: ' + openings +
+        '. Salary: ' + (salaryRange || 'Discuss') + '. Job type: ' + (jobType || 'Flexible') +
+        '. Details: ' + (jobDetails || 'Not provided');
+      const wa = String(config.whatsapp || '').replace(/\\D/g, '');
+      return { saved: true, whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
     }
   };
 })();
