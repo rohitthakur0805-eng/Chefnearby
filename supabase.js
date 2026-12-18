@@ -56,7 +56,11 @@
       'cleaner / housekeeping': 'cleaner',
       'event decorator': 'decorator',
       'makeup artist / beautician': 'makeup artist',
-      'beautician': 'makeup artist'
+      'beautician': 'makeup artist',
+      'makeup artist / beautician': 'makeup artist',
+      'babysitter / nanny': 'babysitter',
+      'cleaner / housekeeping': 'cleaner',
+      'event decorator': 'decorator'
     };
     return aliases[raw] || raw;
   }
