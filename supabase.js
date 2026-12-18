@@ -30,8 +30,47 @@
     return Math.min(500, Math.max(1, Number.isFinite(count) ? count : 1));
   }
 
+  function indiaDate(offsetDays = 0) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const part = Object.fromEntries(parts.map(item => [item.type, item.value]));
+    return new Date(Date.UTC(Number(part.year), Number(part.month) - 1, Number(part.day) + offsetDays))
+      .toISOString().slice(0, 10);
+  }
+
   function dateValue() {
-    return value('date') || new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    return value('date') || indiaDate(1);
+  }
+
+  function categoryKey(service) {
+    const raw = String(service || '').toLowerCase().replace(/^nearby\\s+/, '').replace(/\\s+/g, ' ').trim();
+    const aliases = {
+      'party chef': 'private chef',
+      'private dining': 'private chef',
+      'daily cook': 'home cook',
+      'cook': 'home cook',
+      'waiter': 'waiter / server',
+      'waiter/server': 'waiter / server',
+      'beautician': 'makeup artist'
+    };
+    return aliases[raw] || raw;
+  }
+
+  async function resolveServiceCategoryId(service) {
+    const target = categoryKey(service);
+    const { data, error } = await getClient()
+      .from('service_categories')
+      .select('id,name,slug')
+      .eq('is_active', true);
+    if (error) throw new Error('Could not load service categories. Please try again in a moment.');
+    const slug = target.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const match = (data || []).find(row =>
+      String(row.name || '').toLowerCase().trim() === target ||
+      String(row.slug || '').toLowerCase().trim() === slug
+    );
+    if (!match) throw new Error('This service is not available for online requests yet. Please contact ChefNearby on WhatsApp.');
+    return match.id;
   }
 
   window.ChefNearbySupabase = {
@@ -45,6 +84,7 @@
       const budget = value('budget');
       const notes = value('notes');
       const date = dateValue();
+      const serviceCategoryId = await resolveServiceCategoryId(service);
       const time = value('bookingTime') || '19:00';
       const rawGuests = value('bguests');
       const guests = guestCount(rawGuests);
@@ -56,7 +96,7 @@
       if (!/^[+]?\d{10,15}$/.test(phone)) {
         throw new Error('Please enter a valid phone number (10–15 digits).');
       }
-      if (date < new Date().toISOString().slice(0, 10)) {
+      if (date < indiaDate(0)) {
         throw new Error('Please choose today or a future date.');
       }
 
@@ -78,7 +118,7 @@
         p_customer_email: email,
         p_city: city,
         p_locality: area,
-        p_service_category_id: null,
+        p_service_category_id: serviceCategoryId,
         p_guest_count: guests,
         p_estimated_hours: 1,
         p_selected_dishes: [],
