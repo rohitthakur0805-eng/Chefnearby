@@ -149,6 +149,45 @@
       const wa = String(config.whatsapp || '').replace(/\D/g, '');
       return { bookingId: data.booking_id, status: data.booking_status || 'pending',
         whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
+    },
+
+    async submitProfessionalApplication(application) {
+      const item = application || {};
+      const name = String(item.name || '').trim();
+      const phone = String(item.phone || '').replace(/[\\s()-]/g, '');
+      const city = String(item.city || '').trim();
+      const role = String(item.role || '').trim();
+      const experience = String(item.experience || '').trim();
+      const speciality = String(item.speciality || '').trim();
+      const details = String(item.details || '').trim();
+
+      if (!name || !city || !role || !experience || !speciality) {
+        throw new Error('Please complete all required professional application fields.');
+      }
+      if (!/^[+]?\\d{10,15}$/.test(phone)) {
+        throw new Error('Please enter a valid phone number (10–15 digits).');
+      }
+
+      const { error } = await getClient().from('professional_applications').insert({
+        full_name: name,
+        phone,
+        city,
+        role,
+        experience,
+        speciality,
+        details: details || null
+      });
+      if (error) {
+        console.error('ChefNearby professional application failed:', error);
+        throw new Error('Your application could not be saved. Please try again or contact ChefNearby on WhatsApp.');
+      }
+
+      const message = 'Hi ChefNearby, I submitted a partner application. Name: ' + name +
+        '. Phone: ' + phone + '. City: ' + city + '. Role: ' + role +
+        '. Experience: ' + experience + '. Speciality: ' + speciality +
+        '. Details: ' + (details || 'Not provided');
+      const wa = String(config.whatsapp || '').replace(/\\D/g, '');
+      return { saved: true, whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
     }
   };
 })();
