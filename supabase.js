@@ -156,6 +156,7 @@
         '. Budget: ' + (budget || 'Need a quote') + '. Phone: ' + phone;
       const wa = String(config.whatsapp || '').replace(/\D/g, '');
       return { bookingId: data.booking_id, status: data.booking_status || 'pending',
+        offersCreated: Number(data.offers_created || 0),
         whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
     },
 
