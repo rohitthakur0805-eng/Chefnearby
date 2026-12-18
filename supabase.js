@@ -160,6 +160,12 @@
       const experience = String(item.experience || '').trim();
       const speciality = String(item.speciality || '').trim();
       const details = String(item.details || '').trim();
+      const serviceAreas = Array.isArray(item.serviceAreas) ? item.serviceAreas : String(item.serviceAreas || '').split(',');
+      const preferredLanguages = Array.isArray(item.preferredLanguages) ? item.preferredLanguages : String(item.preferredLanguages || '').split(',');
+      const availabilityType = String(item.availabilityType || '').trim();
+      const certifications = String(item.certifications || '').trim();
+      const portfolioUrl = String(item.portfolioUrl || '').trim();
+      const expectedRate = String(item.expectedRate || '').trim();
 
       if (!name || !city || !role || !experience || !speciality) {
         throw new Error('Please complete all required professional application fields.');
@@ -175,7 +181,13 @@
         role,
         experience,
         speciality,
-        details: details || null
+        details: details || null,
+        service_areas: serviceAreas.map(x => String(x).trim()).filter(Boolean).slice(0, 20),
+        availability_type: availabilityType || null,
+        preferred_languages: preferredLanguages.map(x => String(x).trim()).filter(Boolean).slice(0, 10),
+        certifications: certifications || null,
+        portfolio_url: portfolioUrl || null,
+        expected_rate: expectedRate || null
       });
       if (error) {
         console.error('ChefNearby professional application failed:', error);
@@ -185,6 +197,8 @@
       const message = 'Hi ChefNearby, I submitted a partner application. Name: ' + name +
         '. Phone: ' + phone + '. City: ' + city + '. Role: ' + role +
         '. Experience: ' + experience + '. Speciality: ' + speciality +
+        '. Areas: ' + serviceAreas.join(', ') + '. Availability: ' + availabilityType +
+        '. Languages: ' + preferredLanguages.join(', ') + '. Expected rate: ' + expectedRate +
         '. Details: ' + (details || 'Not provided');
       const wa = String(config.whatsapp || '').replace(/\\D/g, '');
       return { saved: true, whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
