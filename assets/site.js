@@ -14,6 +14,7 @@ function nav(){const btn=$('#mobileMenu'),links=$('#navLinks');if(btn&&links)btn
 function assistant(){
 if(document.body.dataset.assistant==='off')return;
 const audience=document.body.dataset.assistant||'general';
+const history=[];
 const launch=document.createElement('button');launch.className='assistant-launch';launch.type='button';launch.textContent='✦ Ask ChefNearby';
 const panel=document.createElement('section');panel.className='assistant-panel';panel.innerHTML='<div class="assistant-head"><div><b id="assistantTitle">ChefNearby Assistant</b><small>Customer • Staff • Hiring help</small></div><button type="button" id="assistantClose" aria-label="Close" style="background:transparent;color:white;border:0;font-size:22px">×</button></div><div class="assistant-messages" id="assistantMessages"></div><form class="assistant-input" id="assistantForm"><input id="assistantText" autocomplete="off" placeholder="Ask about services, booking, jobs or payments…"><button id="assistantSend" type="submit">Send</button></form>';
 document.body.append(launch,panel);
@@ -23,10 +24,10 @@ bubble(dict[lang()].welcome,'');
 launch.addEventListener('click',()=>panel.classList.toggle('open'));
 $('#assistantClose',panel).addEventListener('click',()=>panel.classList.remove('open'));
 $('#assistantForm',panel).addEventListener('submit',async e=>{
-e.preventDefault();const input=$('#assistantText',panel);const text=input.value.trim();if(!text)return;input.value='';bubble(text,'user');const waiting=document.createElement('div');waiting.className='assistant-msg';waiting.textContent=dict[lang()].thinking;messages.append(waiting);messages.scrollTop=messages.scrollHeight;
+e.preventDefault();const input=$('#assistantText',panel);const text=input.value.trim();if(!text)return;input.value='';bubble(text,'user');history.push({role:'user',content:text});const waiting=document.createElement('div');waiting.className='assistant-msg';waiting.textContent=dict[lang()].thinking;messages.append(waiting);messages.scrollTop=messages.scrollHeight;
 try{
-const res=await fetch((config.supabaseUrl||'')+'/functions/v1/chefnearby-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':config.supabasePublishableKey||'','Authorization':'Bearer '+(config.supabasePublishableKey||'')},body:JSON.stringify({audience,messages:[{role:'user',content:text}]})});
-const data=await res.json();waiting.remove();if(!res.ok)throw new Error(data.error||'Unavailable');bubble(data.reply||dict[lang()].fallback,'');
+const res=await fetch((config.supabaseUrl||'')+'/functions/v1/chefnearby-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':config.supabasePublishableKey||'','Authorization':'Bearer '+(config.supabasePublishableKey||'')},body:JSON.stringify({audience,messages:history.slice(-10)})});
+const data=await res.json();waiting.remove();if(!res.ok)throw new Error(data.error||'Unavailable');const reply=data.reply||dict[lang()].fallback;history.push({role:'assistant',content:reply});bubble(reply,'');
 }catch(err){waiting.remove();bubble(dict[lang()].fallback,'');}
 });
 }
