@@ -1,9 +1,15 @@
 {
-  "name": "ChefNearby - Book a Chef in Bengaluru",
+  "id": "/",
+  "name": "ChefNearby — Book Chefs & Hire Home Staff",
   "short_name": "ChefNearby",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#fffaf4",
-  "theme_color": "#e34b25",
-  "description": "Book private chefs, party chefs and home cooks in Bengaluru."
+  "orientation": "portrait",
+  "background_color": "#f5f7f2",
+  "theme_color": "#176b52",
+  "description": "Book private chefs, party chefs and home cooks. Hire trusted home and event staff.",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
 }
