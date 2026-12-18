@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b52"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Book a Chef in Bengaluru | Private Chef, Party Chef & Home Cook | ChefNearby</title>
 <meta name="description" content="Book a private chef, party chef or home cook in Bengaluru. Request a chef for birthdays, house parties, private dining, family dinners and everyday meals.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -85,4 +85,4 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.cla
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase.js"></script><script src="./catalog.js"></script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const n=(window.CHEFNEARME&&window.CHEFNEARME.whatsapp)||"";const a=document.getElementById("waLink");if(n){a.href="https://wa.me/"+n+"?text="+encodeURIComponent("Hi ChefNearby, I want to book a chef in Bengaluru.");}else{a.href="#book";a.onclick=()=>document.getElementById("book").scrollIntoView({behavior:"smooth"});}});</script>
-</body></html>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA offline setup:',err)));}</script></body></html>
