@@ -210,6 +210,22 @@ $("signOut").addEventListener("click",async()=>{
  const {error}=await sb.auth.signOut();if(error){$("profileStatus").textContent=error.message;return;}
  $("authCard").hidden=false;$("profilePanel").hidden=true;$("bookingHistory").textContent="Sign in to view your bookings.";$("authOtp").value="";$("otpPanel").hidden=true;$("authStatus").textContent="You have signed out.";toast("Signed out");
 });
+
+$("sendSupportRequest").addEventListener("click",async()=>{
+ const btn=$("sendSupportRequest"),out=$("supportStatus");btn.disabled=true;out.textContent="Submitting your request…";
+ try{
+  const {data:{user}}=await sb.auth.getUser();if(!user)throw Error("Please sign in with your verified mobile number.");
+  const bookingId=$("supportBookingId").value.trim(),reason=$("supportReason").value.trim(),details=$("supportDetails").value.trim(),type=$("supportType").value;
+  if(!bookingId)throw Error("Enter the booking reference.");
+  if(reason.length<3)throw Error("Please provide a short reason.");
+  const {error}=await sb.from("website_booking_support_requests").insert({booking_id:bookingId,customer_user_id:user.id,request_type:type,reason,details:details||null});
+  if(error)throw error;
+  out.textContent="Request submitted. You can follow up with support using this booking reference.";toast("Support request received");
+  $("supportReason").value="";$("supportDetails").value="";
+ }catch(e){out.textContent=e.message||"Could not submit request."}
+ finally{btn.disabled=false}
+});
+
 async function restoreCustomerSession(){
  const {data:{session}}=await sb.auth.getSession();
  if(session?.user){try{await loadCustomerAccount(session.user)}catch(e){$("profileStatus").textContent="Account profile is being prepared. Refresh in a moment."}}
