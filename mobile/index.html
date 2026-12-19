@@ -30,10 +30,10 @@
 <button class="primary-btn" id="submitBooking" type="submit">Send booking request <span>→</span></button>
 <p class="fine-print">No WhatsApp payment links. After the team verifies availability and publishes your final quote, pay the advance directly inside ChefNearby using Razorpay.</p><div id="bookingStatus" class="status" aria-live="polite"></div>
 </form>
-<div class="page-heading"><small>YOUR BOOKINGS</small><h2>Track & pay securely</h2><p>Use your booking reference and booking phone number to view the quote and pay inside the app.</p></div>
+<div class="page-heading"><small>YOUR BOOKINGS</small><h2>Track & pay securely</h2><p>Your bookings are saved to your verified account. You can also track and pay here.</p></div>
 <div class="form-card">
-<label>Booking reference<input id="trackBookingId" autocomplete="off" placeholder="Paste booking reference"></label>
-<label>Booking phone number<input id="trackPhone" type="tel" inputmode="tel" placeholder="10-digit phone number"></label>
+<label>Booking reference<input id="trackBookingId" autocomplete="off" placeholder="Booking reference"></label>
+<input id="trackPhone" type="hidden">
 <button class="secondary-btn" id="checkBooking" type="button">Check booking status</button>
 <div id="trackStatus" class="status" aria-live="polite"></div>
 <div id="bookingPaymentPanel" class="payment-panel" hidden>
@@ -59,10 +59,35 @@
 </form>
 </section>
 <section id="accountScreen" class="screen">
-<div class="page-heading"><small>YOUR CHEFNEARBY</small><h1>Help when you need it.</h1><p>Our support team can help with quotes, booking changes and payment questions.</p></div>
-<div class="account-card"><div class="account-icon">💬</div><h3>Booking & customer support</h3><p>Contact our team with your booking reference or WhatsApp number.</p><a class="primary-btn link-btn" href="https://wa.me/917987142929" target="_blank" rel="noopener">Chat on WhatsApp →</a></div>
-<div class="account-card"><div class="account-icon">🛡️</div><h3>Safe and transparent bookings</h3><p>Every request is checked by our team. Final scope, availability, pricing and terms are confirmed before payment.</p></div>
-<div class="account-links"><a href="https://rohitthakur0805-eng.github.io/Chefnearby/privacy.html" target="_blank">Privacy policy ↗</a><a href="https://rohitthakur0805-eng.github.io/Chefnearby/terms.html" target="_blank">Terms & conditions ↗</a><span>App version 1.0 · ChefNearby</span></div>
+<div class="page-heading"><small>YOUR ACCOUNT</small><h1>Your ChefNearby.</h1><p>Sign in with your mobile number to manage your profile, addresses and bookings.</p></div>
+<div id="authCard" class="form-card">
+<h3>Mobile number verification</h3>
+<p class="fine-print">We'll send a one-time verification code to your phone. No password needed.</p>
+<label>Full name<input id="authFullName" autocomplete="name" placeholder="Your full name"></label>
+<label>Mobile number<input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></label>
+<button class="primary-btn" id="sendOtp" type="button">Send OTP <span>→</span></button>
+<div id="otpPanel" hidden>
+<label style="margin-top:14px">6-digit OTP<input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"></label>
+<button class="secondary-btn" id="verifyOtp" type="button">Verify & sign in</button>
+</div>
+<div id="authStatus" class="status" aria-live="polite"></div>
+</div>
+<div id="profilePanel" class="form-card" hidden>
+<div class="profile-head"><div class="account-icon">👤</div><div><h3 id="profileTitle">Your profile</h3><p id="verifiedPhone" class="fine-print"></p></div></div>
+<label>Full name<input id="profileName" autocomplete="name" placeholder="Full name"></label>
+<label>Email address<input id="profileEmail" type="email" autocomplete="email" placeholder="Optional email"></label>
+<label>Address line 1<input id="profileAddress1" autocomplete="address-line1" placeholder="House / flat, street"></label>
+<label>Address line 2<input id="profileAddress2" autocomplete="address-line2" placeholder="Landmark (optional)"></label>
+<div class="two-fields"><label>Area / locality<input id="profileArea" placeholder="Area"></label><label>PIN code<input id="profilePincode" inputmode="numeric" autocomplete="postal-code" placeholder="PIN code"></label></div>
+<div class="two-fields"><label>City<input id="profileCity" placeholder="City"></label><label>State<input id="profileState" placeholder="State"></label></div>
+<button class="primary-btn" id="saveProfile" type="button">Save account details <span>✓</span></button>
+<button class="secondary-btn" id="signOut" type="button" style="margin-top:10px">Sign out</button>
+<div id="profileStatus" class="status" aria-live="polite"></div>
+</div>
+<div class="page-heading"><small>BOOKING HISTORY</small><h2>Your requests & payments</h2><p>Only bookings linked to your verified account appear here.</p></div>
+<div id="bookingHistory" class="history-list"><p class="fine-print">Sign in to view your bookings.</p></div>
+<div class="account-card"><div class="account-icon">💬</div><h3>Customer support</h3><p>Contact our team with your booking reference.</p><a class="primary-btn link-btn" href="https://wa.me/917987142929" target="_blank" rel="noopener">Chat on WhatsApp →</a></div>
+<div class="account-links"><a href="https://rohitthakur0805-eng.github.io/Chefnearby/privacy.html" target="_blank">Privacy policy ↗</a><a href="https://rohitthakur0805-eng.github.io/Chefnearby/terms.html" target="_blank">Terms & conditions ↗</a><span>App version 1.1 · ChefNearby</span></div>
 </section>
 </main>
 <nav class="tabbar"><button class="tab active" data-tab="homeScreen"><i>⌂</i><span>Home</span></button><button class="tab" data-tab="bookingScreen"><i>＋</i><span>Book</span></button><button class="tab" data-tab="partnerScreen"><i>♧</i><span>Join us</span></button><button class="tab" data-tab="accountScreen"><i>☻</i><span>Account</span></button></nav>
