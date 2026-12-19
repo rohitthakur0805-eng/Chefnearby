@@ -106,8 +106,41 @@ async function loadCustomerAccount(user){
  $("profileArea").value=data.area||"";$("profilePincode").value=data.pincode||"";
  $("profileCity").value=data.city||"Bengaluru";$("profileState").value=data.state||"Karnataka";
  $("customerName").value=data.full_name||"";
+ await loadSavedAddresses(user);
  await loadBookingHistory(user);
 }
+
+async function loadSavedAddresses(user){
+ const box=$("savedAddressList");box.replaceChildren();
+ const {data,error}=await sb.from("customer_saved_addresses").select("id,label,recipient_name,recipient_phone,address_line1,address_line2,locality,city,state,pincode,landmark,is_default").eq("user_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false});
+ if(error){box.textContent="Saved addresses could not be loaded: "+error.message;return;}
+ if(!data?.length){box.textContent="No saved addresses yet. Add your Home or Work address above.";return;}
+ data.forEach(a=>{
+  const card=document.createElement("article");card.className="history-card";
+  const title=document.createElement("strong");title.textContent=a.label+(a.is_default?" · Default":"");card.append(title);
+  const detail=document.createElement("p");detail.textContent=[a.address_line1,a.address_line2,a.landmark,a.locality,a.city,a.state,a.pincode].filter(Boolean).join(", ");card.append(detail);
+  const actions=document.createElement("div");actions.className="history-meta";
+  const choose=document.createElement("button");choose.type="button";choose.className="secondary-btn";choose.textContent="Use for next booking";
+  choose.addEventListener("click",()=>{$("area").value=a.locality;$("city").value=a.city;$("notes").value=[$("notes").value,a.address_line1,a.address_line2,a.landmark,a.pincode].filter(Boolean).join(" · ");go("bookingScreen");toast("Address added to booking details")});
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary-btn";remove.textContent="Delete";
+  remove.addEventListener("click",async()=>{if(!confirm("Delete this saved address?"))return;const {error}=await sb.from("customer_saved_addresses").delete().eq("id",a.id);if(error){$("addressStatus").textContent=error.message;return;}await loadSavedAddresses(user)});
+  actions.append(choose,remove);card.append(actions);box.append(card);
+ });
+}
+$("saveAddress").addEventListener("click",async()=>{
+ const btn=$("saveAddress"),out=$("addressStatus");btn.disabled=true;out.textContent="Saving address…";
+ try{
+  const {data:{user}}=await sb.auth.getUser();if(!user)throw Error("Sign in with your mobile number first.");
+  const phone=user.phone||"";const {data:profile}=await sb.from("profiles").select("full_name").eq("id",user.id).single();
+  const row={user_id:user.id,label:$("addressLabel").value.trim()||"Home",recipient_name:profile?.full_name||$("profileName").value.trim()||"Customer",recipient_phone:phone,address_line1:$("addressLine1").value.trim(),address_line2:null,locality:$("addressLocality").value.trim(),city:$("addressCity").value.trim(),state:$("addressState").value.trim()||null,pincode:$("addressPincode").value.trim()||null,landmark:$("addressLandmark").value.trim()||null,is_default:$("addressDefault").checked};
+  if(row.address_line1.length<3||row.locality.length<2||row.city.length<2)throw Error("Enter house/street, locality and city.");
+  if(row.is_default){const {error}=await sb.from("customer_saved_addresses").update({is_default:false}).eq("user_id",user.id);if(error)throw error;}
+  const {error}=await sb.from("customer_saved_addresses").insert(row);if(error)throw error;
+  out.textContent="Address saved to your account.";toast("Address saved");$("addressLine1").value="";$("addressLandmark").value="";$("addressLocality").value="";$("addressPincode").value="";await loadSavedAddresses(user);
+ }catch(e){out.textContent=e.message||"Could not save address."}
+ finally{btn.disabled=false}
+});
+
 async function loadBookingHistory(user){
  const box=$("bookingHistory");box.replaceChildren();
  const {data,error}=await sb.from("website_booking_requests").select("id,customer_name,booking_date,start_time,booking_status,estimated_total,currency,city,locality,created_at").eq("customer_user_id",user.id).order("created_at",{ascending:false}).limit(30);
