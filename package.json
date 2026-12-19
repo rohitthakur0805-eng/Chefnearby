@@ -1,0 +1,22 @@
+{
+  "name": "chefnearby-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ChefNearby Android customer and professional app",
+  "scripts": {
+    "android:prepare": "npx cap add android || true && npx cap sync android",
+    "android:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/haptics": "^7.4.3",
+    "@capacitor/network": "^7.4.3",
+    "@capacitor/share": "^7.4.3",
+    "@capacitor/status-bar": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
