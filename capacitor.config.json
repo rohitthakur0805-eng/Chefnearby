@@ -1,7 +1,7 @@
 {
   "appId": "in.chefnearby.app",
   "appName": "ChefNearby – Book Home Services",
-  "webDir": "mobile",
+  "webDir": "www",
   "bundledWebRuntime": false,
   "backgroundColor": "#f6f8f4",
   "android": {
