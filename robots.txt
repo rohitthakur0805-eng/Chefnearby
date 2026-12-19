@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /staff/dashboard.html
-Sitemap: https://chefnearby.in/sitemap.xml
+Sitemap: https://rohitthakur0805-eng.github.io/Chefnearby/sitemap.xml
