@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(error){status.textContent='Quote save failed: '+error.message;quoteBtn.disabled=false;quoteBtn.textContent='Save quote & create payment link';return;}
       const link=location.origin+(location.pathname.includes('/Chefnearby/')?'/Chefnearby/pay/':'/pay/')+'?booking='+encodeURIComponent(row.id);
       try{await navigator.clipboard.writeText(link);status.textContent='Quote saved. Secure payment link copied.';}catch{status.textContent='Quote saved. Payment link: '+link;}
-      const wa=String(row.customer_phone||'').replace(/[^0-9]/g,'');
+      let wa=String(row.customer_phone||'').replace(/[^0-9]/g,'');if(wa.length===10)wa='91'+wa;
       const msg='Your ChefNearby booking quote is ₹'+amount+'. Pay the 60% advance securely here: '+link+' . Please use your registered phone number at checkout.';
       const a=el('a','btn secondary small','Send payment link on WhatsApp');a.href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';quoteBox.append(a);
       quoteBtn.textContent='Quote saved ✓';
