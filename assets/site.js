@@ -34,5 +34,5 @@ const data=await res.json();waiting.remove();if(!res.ok)throw new Error(data.err
 }catch(err){waiting.remove();bubble(dict[lang()].fallback,'');}
 });
 }
-document.addEventListener('DOMContentLoaded',()=>{const prefix=location.hostname.endsWith('github.io')?'/Chefnearby':'';if(prefix)$('a[href^="/"]').forEach(a=>a.setAttribute('href',prefix+a.getAttribute('href')));nav();assistant();$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear())});
+document.addEventListener('DOMContentLoaded',()=>{const prefix=location.hostname.endsWith('github.io')?'/Chefnearby':'';if(prefix)$$('a[href^="/"]').forEach(a=>a.setAttribute('href',prefix+a.getAttribute('href')));nav();assistant();$$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear())});
 })();
