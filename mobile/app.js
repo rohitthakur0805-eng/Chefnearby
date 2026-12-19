@@ -9,7 +9,20 @@ const $=id=>document.getElementById(id);
 const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)};
 function indiaToday(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const o=Object.fromEntries(p.map(x=>[x.type,x.value]));return o.year+"-"+o.month+"-"+o.day}
 function go(screen){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===screen));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===screen));window.scrollTo({top:0,behavior:"smooth"});if(window.Capacitor?.isNativePlatform?.())import("@capacitor/haptics").then(m=>m.Haptics.selectionStart().catch(()=>{})).catch(()=>{})}
-function renderServices(){const grid=$("serviceGrid"),select=$("service");grid.innerHTML=SERVICES.map((s,i)=>'<button class="service-card" data-service="'+i+'"><span class="emoji">'+s[1]+'</span><strong>'+s[0]+'</strong><small>'+s[2]+'</small></button>').join("");select.innerHTML=SERVICES.map(s=>'<option>'+s[0]+'</option>').join("");grid.addEventListener("click",e=>{const b=e.target.closest("[data-service]");if(!b)return;select.value=SERVICES[Number(b.dataset.service)][0];go("bookingScreen")})}
+function serviceGroup(name){if(/chef|cook|kitchen|dishwasher/i.test(name))return "culinary";if(/bartender|waiter|decorator|photographer|butler|host|anchor/i.test(name))return "events";if(/babysitter|cleaner|driver|nanny/i.test(name))return "home";if(/makeup|beautician/i.test(name))return "beauty";return "home"}
+let activeServiceFilter="all";
+function renderServices(){
+ const grid=$("serviceGrid"),select=$("service");
+ select.innerHTML=SERVICES.map(s=>'<option>'+s[0]+'</option>').join("");
+ const draw=()=>{
+  const query=($("serviceSearch")?.value||"").trim().toLowerCase();
+  grid.innerHTML=SERVICES.map((s,i)=>({s,i})).filter(({s})=>(activeServiceFilter==="all"||serviceGroup(s[0])===activeServiceFilter)&&(!query||(s[0]+" "+s[2]).toLowerCase().includes(query))).map(({s,i})=>'<button class="service-card" data-service="'+i+'"><span class="emoji">'+s[1]+'</span><strong>'+s[0]+'</strong><small>'+s[2]+'</small></button>').join("")||'<p class="fine-print">No services match your search.</p>';
+ };
+ draw();
+ $("serviceSearch")?.addEventListener("input",draw);
+ $("serviceFilters")?.addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeServiceFilter=b.dataset.filter;document.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x===b));draw()});
+ grid.addEventListener("click",e=>{const b=e.target.closest("[data-service]");if(!b)return;select.value=SERVICES[Number(b.dataset.service)][0];go("bookingScreen")});
+}
 document.querySelectorAll("[data-tab],[data-go]").forEach(el=>el.addEventListener("click",()=>go(el.dataset.tab||el.dataset.go)));
 $("date").min=indiaToday();$("date").value=indiaToday();renderServices();
 $("shareApp").addEventListener("click",async()=>{const text="Book trusted chefs, cooks and home-service professionals with ChefNearby.";try{if(window.Capacitor?.isNativePlatform?.()){const {Share}=await import("@capacitor/share");await Share.share({title:"ChefNearby – Book Home Services",text,url:"https://rohitthakur0805-eng.github.io/Chefnearby/"})}else if(navigator.share)await navigator.share({title:"ChefNearby",text,url:"https://rohitthakur0805-eng.github.io/Chefnearby/"});else{await navigator.clipboard.writeText("https://rohitthakur0805-eng.github.io/Chefnearby/");toast("App link copied")}}catch(e){toast("Share cancelled")}});
