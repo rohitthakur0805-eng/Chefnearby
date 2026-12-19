@@ -84,6 +84,18 @@
 <button class="secondary-btn" id="signOut" type="button" style="margin-top:10px">Sign out</button>
 <div id="profileStatus" class="status" aria-live="polite"></div>
 </div>
+<div class="page-heading"><small>SAVED ADDRESSES</small><h2>Your delivery & service locations</h2><p>Save Home, Work or another location for faster bookings.</p></div>
+<div class="form-card">
+<label>Address label<input id="addressLabel" placeholder="Home / Work / Other" value="Home"></label>
+<label>House / flat, street<input id="addressLine1" required placeholder="Flat, building, street"></label>
+<label>Landmark (optional)<input id="addressLandmark" placeholder="Nearby landmark"></label>
+<div class="two-fields"><label>Area / locality<input id="addressLocality" required placeholder="e.g. HSR Layout"></label><label>PIN code<input id="addressPincode" inputmode="numeric" placeholder="560102"></label></div>
+<div class="two-fields"><label>City<input id="addressCity" value="Bengaluru" required></label><label>State<input id="addressState" value="Karnataka"></label></div>
+<label><input id="addressDefault" type="checkbox" style="width:auto;min-height:auto;display:inline-block;margin-right:7px"> Set as default address</label>
+<button class="primary-btn" id="saveAddress" type="button">Save address <span>＋</span></button>
+<div id="addressStatus" class="status" aria-live="polite"></div>
+</div>
+<div id="savedAddressList" class="history-list"><p class="fine-print">Sign in to manage saved addresses.</p></div>
 <div class="page-heading"><small>BOOKING HISTORY</small><h2>Your requests & payments</h2><p>Only bookings linked to your verified account appear here.</p></div>
 <div id="bookingHistory" class="history-list"><p class="fine-print">Sign in to view your bookings.</p></div>
 <div class="account-card"><div class="account-icon">💬</div><h3>Customer support</h3><p>Contact our team with your booking reference.</p><a class="primary-btn link-btn" href="https://wa.me/917987142929" target="_blank" rel="noopener">Chat on WhatsApp →</a></div>
