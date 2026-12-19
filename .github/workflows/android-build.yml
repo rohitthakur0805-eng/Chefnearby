@@ -24,6 +24,8 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install
+      - name: Build web assets
+        run: npm run build
       - name: Add Android platform and sync
         run: npx cap add android && npx cap sync android
       - name: Build debug APK
