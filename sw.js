@@ -1,4 +1,4 @@
-const CACHE = 'chefnearby-multipage-v2';
+const CACHE = 'chefnearby-multipage-v3-linkfix';
 const CORE = [
  './','./index.html','./config.js','./supabase.js','./catalog.js',
  './manifest.webmanifest','./icon.svg','./assets/site.css','./assets/site.js',
