@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b52"><title>ChefNearby – Book Home Services</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app-shell">
+<header class="top"><div class="brand-mark">C<span>✦</span></div><div class="brand-copy"><strong>ChefNearby</strong><small>Good people. Great experiences.</small></div><button class="icon-btn" id="shareApp" aria-label="Share app">↗</button></header>
+<main>
+<section id="homeScreen" class="screen active">
+<div class="welcome"><span class="eyebrow">YOUR HOME, YOUR WAY</span><h1>What can we help<br><em>you with today?</em></h1><p>Book trusted professionals for your home, kitchen and special occasions.</p><div class="location-pill">📍 <span id="locationLabel">Bengaluru · India</span></div></div>
+<div class="section-head"><div><small>EXPLORE SERVICES</small><h2>Find your professional</h2></div><span class="count">17 services</span></div>
+<div id="serviceGrid" class="service-grid"></div>
+<div class="promo"><div><small>ARE YOU A PROFESSIONAL?</small><h3>Work on your schedule.</h3><p>Join ChefNearby and receive service opportunities.</p><button class="light-btn" data-go="partnerScreen">Apply to join →</button></div><div class="promo-icon">👨‍🍳</div></div>
+<div class="steps"><small>HOW IT WORKS</small><h2>Booking made simple</h2><div class="step"><b>01</b><div><strong>Choose a service</strong><p>Tell us what you need and when.</p></div></div><div class="step"><b>02</b><div><strong>Get a confirmed quote</strong><p>Our team checks availability and shares pricing.</p></div></div><div class="step"><b>03</b><div><strong>Confirm securely</strong><p>Pay the 60% advance through a booking-specific Razorpay link.</p></div></div></div>
+</section>
+<section id="bookingScreen" class="screen">
+<div class="page-heading"><small>BOOK A SERVICE</small><h1>Let's plan your booking.</h1><p>Send a request. Our team will confirm availability and the final quote before payment.</p></div>
+<form id="bookingForm" class="form-card">
+<label>What service do you need?<select id="service" required></select></label>
+<div class="two-fields"><label>Your name<input id="customerName" required autocomplete="name" placeholder="Full name"></label><label>WhatsApp number<input id="customerPhone" required type="tel" inputmode="tel" placeholder="10-digit number"></label></div>
+<div class="two-fields"><label>City<select id="city"><option>Bengaluru</option><option>Delhi</option><option>Pune</option><option>Noida</option><option>Gurgaon</option><option>Hyderabad</option><option>Mumbai</option><option>Lucknow</option></select></label><label>Area / locality<input id="area" required placeholder="e.g. HSR Layout"></label></div>
+<div class="two-fields"><label>Service date<input id="date" type="date" required></label><label>Start time<input id="time" type="time" value="19:00" required></label></div>
+<div class="two-fields"><label>Guests / people<input id="guests" type="number" min="1" max="500" value="2"></label><label>Cuisine / preference<select id="cuisine"><option>Not applicable</option><option>North Indian</option><option>South Indian</option><option>Chinese</option><option>Continental</option><option>Italian</option><option>Multi-cuisine</option><option>Other / discuss</option></select></label></div>
+<label>Special requirements<textarea id="notes" rows="3" placeholder="Occasion, menu, duties, dietary needs…"></textarea></label>
+<button class="primary-btn" id="submitBooking" type="submit">Send booking request <span>→</span></button>
+<p class="fine-print">No payment is taken now. After availability and quote approval, we'll share a secure 60% advance payment link.</p><div id="bookingStatus" class="status" aria-live="polite"></div>
+</form>
+</section>
+<section id="partnerScreen" class="screen">
+<div class="page-heading"><small>JOIN OUR NETWORK</small><h1>Build your work around life.</h1><p>Apply as a chef, cook or home-service professional. Our team reviews every application.</p></div>
+<form id="partnerForm" class="form-card">
+<label>Full name<input id="partnerName" required placeholder="Your full name"></label>
+<div class="two-fields"><label>Phone<input id="partnerPhone" type="tel" required placeholder="WhatsApp number"></label><label>City<input id="partnerCity" value="Bengaluru" required></label></div>
+<div class="two-fields"><label>Role<select id="partnerRole"><option>Chef</option><option>Home Cook</option><option>Daily Cook</option><option>Bartender</option><option>Waiter / Server</option><option>Babysitter / Nanny</option><option>Cleaner</option><option>Decorator</option><option>Driver</option><option>Kitchen Helper</option><option>Dishwasher</option><option>Makeup Artist</option><option>Photographer</option><option>Butler</option><option>Other</option></select></label><label>Experience<input id="partnerExperience" required placeholder="e.g. 5 years"></label></div>
+<label>Speciality / skills<input id="partnerSkills" required placeholder="e.g. Indian, Chinese, Continental"></label>
+<label>Preferred work areas<input id="partnerAreas" placeholder="Areas separated by commas"></label>
+<label>About your experience<textarea id="partnerDetails" rows="3" placeholder="Tell us about your work…"></textarea></label>
+<button class="primary-btn" type="submit" id="partnerSubmit">Submit application <span>→</span></button><div id="partnerStatus" class="status" aria-live="polite"></div>
+</form>
+</section>
+<section id="accountScreen" class="screen">
+<div class="page-heading"><small>YOUR CHEFNEARBY</small><h1>Help when you need it.</h1><p>Our support team can help with quotes, booking changes and payment questions.</p></div>
+<div class="account-card"><div class="account-icon">💬</div><h3>Booking & customer support</h3><p>Contact our team with your booking reference or WhatsApp number.</p><a class="primary-btn link-btn" href="https://wa.me/917987142929" target="_blank" rel="noopener">Chat on WhatsApp →</a></div>
+<div class="account-card"><div class="account-icon">🛡️</div><h3>Safe and transparent bookings</h3><p>Every request is checked by our team. Final scope, availability, pricing and terms are confirmed before payment.</p></div>
+<div class="account-links"><a href="https://rohitthakur0805-eng.github.io/Chefnearby/privacy.html" target="_blank">Privacy policy ↗</a><a href="https://rohitthakur0805-eng.github.io/Chefnearby/terms.html" target="_blank">Terms & conditions ↗</a><span>App version 1.0 · ChefNearby</span></div>
+</section>
+</main>
+<nav class="tabbar"><button class="tab active" data-tab="homeScreen"><i>⌂</i><span>Home</span></button><button class="tab" data-tab="bookingScreen"><i>＋</i><span>Book</span></button><button class="tab" data-tab="partnerScreen"><i>♧</i><span>Join us</span></button><button class="tab" data-tab="accountScreen"><i>☻</i><span>Account</span></button></nav>
+<div id="toast" class="toast" role="status"></div>
+</div>
+<script src="./app.js"></script>
+</body></html>
