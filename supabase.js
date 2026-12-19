@@ -91,6 +91,7 @@
       const cuisine = value('cuisine');
       const budget = value('budget');
       const notes = value('notes');
+      const occasion = value('occasion');
       const date = dateValue();
       const serviceCategoryId = await resolveServiceCategoryId(service);
       const time = value('bookingTime') || '19:00';
@@ -112,6 +113,7 @@
         'Website enquiry via ChefNearby',
         'Requested city: ' + city,
         'Requested service: ' + service,
+        'Occasion tag: ' + (occasion || 'Other / not specified'),
         'Cuisine: ' + (cuisine || 'Not specified'),
         'Budget: ' + (budget || 'Need a quote'),
         'Guest count entered: ' + (rawGuests || String(guests)),
