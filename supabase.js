@@ -44,7 +44,7 @@
   }
 
   function categoryKey(service) {
-    const raw = String(service || '').toLowerCase().replace(/^nearby\\s+/, '').replace(/\\s+/g, ' ').trim();
+    const raw = String(service || '').toLowerCase().replace(/^nearby\s+/, '').replace(/\s+/g, ' ').trim();
     const aliases = {
       'party chef': 'private chef',
       'private dining': 'private chef',
@@ -163,7 +163,7 @@
     async submitProfessionalApplication(application) {
       const item = application || {};
       const name = String(item.name || '').trim();
-      const phone = String(item.phone || '').replace(/[\\s()-]/g, '');
+      const phone = String(item.phone || '').replace(/[\s()-]/g, '');
       const city = String(item.city || '').trim();
       const role = String(item.role || '').trim();
       const experience = String(item.experience || '').trim();
@@ -179,7 +179,7 @@
       if (!name || !city || !role || !experience || !speciality) {
         throw new Error('Please complete all required professional application fields.');
       }
-      if (!/^[+]?\\d{10,15}$/.test(phone)) {
+      if (!/^[+]?\d{10,15}$/.test(phone)) {
         throw new Error('Please enter a valid phone number (10–15 digits).');
       }
 
@@ -209,7 +209,7 @@
         '. Areas: ' + serviceAreas.join(', ') + '. Availability: ' + availabilityType +
         '. Languages: ' + preferredLanguages.join(', ') + '. Expected rate: ' + expectedRate +
         '. Details: ' + (details || 'Not provided');
-      const wa = String(config.whatsapp || '').replace(/\\D/g, '');
+      const wa = String(config.whatsapp || '').replace(/\D/g, '');
       return { saved: true, whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
     },
 
@@ -217,7 +217,7 @@
       const item = job || {};
       const contactName = String(item.contactName || '').trim();
       const businessName = String(item.businessName || '').trim();
-      const phone = String(item.phone || '').replace(/[\\s()-]/g, '');
+      const phone = String(item.phone || '').replace(/[\s()-]/g, '');
       const city = String(item.city || '').trim();
       const role = String(item.role || '').trim();
       const openings = Math.max(1, Math.min(500, Number(item.openings) || 1));
@@ -225,7 +225,7 @@
       const jobType = String(item.jobType || '').trim();
       const jobDetails = String(item.jobDetails || '').trim();
       if (!contactName || !city || !role) throw new Error('Please complete your name, city and staff role.');
-      if (!/^[+]?\\d{10,15}$/.test(phone)) throw new Error('Please enter a valid contact number.');
+      if (!/^[+]?\d{10,15}$/.test(phone)) throw new Error('Please enter a valid contact number.');
       const { error } = await getClient().from('employer_job_requests').insert({
         contact_name: contactName,
         business_name: businessName || null,
@@ -243,7 +243,7 @@
         '. City: ' + city + '. Role: ' + role + '. Openings: ' + openings +
         '. Salary: ' + (salaryRange || 'Discuss') + '. Job type: ' + (jobType || 'Flexible') +
         '. Details: ' + (jobDetails || 'Not provided');
-      const wa = String(config.whatsapp || '').replace(/\\D/g, '');
+      const wa = String(config.whatsapp || '').replace(/\D/g, '');
       return { saved: true, whatsappUrl: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(message) : null };
     }
   };
