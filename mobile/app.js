@@ -1,4 +1,6 @@
 const CFG={url:"https://oahnbjpiqrdrqnzfpges.supabase.co",key:"sb_publishable_ktr08DmYNTXjPHfWRi_EmA_ywYfmeyV",whatsapp:"917987142929"};
+const FN=CFG.url+"/functions/v1/";
+const headers={"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key};
 const SERVICES=[
 ["Party Chef","🎉","Birthdays and home celebrations"],["Private Chef","👨‍🍳","Personalised chef-at-home dining"],["Private Dining","🥂","Restaurant-style dining at home"],["Home Cook","🏠","Fresh everyday meals"],["Daily Cook","🥗","Regular household cooking"],["Bartender","🍸","Beverage service for events"],["Waiter / Server","🧑‍🍽️","Guest and table service"],["Babysitter / Nanny","🧸","Childcare support"],["Cleaner / Housekeeping","🧹","Home cleaning support"],["Event Decorator","🎈","Celebration styling"],["Driver","🚗","Personal driving service"],["Kitchen Helper","🍳","Kitchen assistance"],["Dishwasher","🫧","Utensil and dishwashing"],["Makeup Artist / Beautician","💄","Beauty and makeup services"],["Photographer","📸","Event and family photography"],["Butler","🛎️","Personal guest service"],["Event Host / Anchor","🎤","Event hosting and announcements"]
 ];
@@ -27,11 +29,58 @@ const customerNotes=["ChefNearby Android app request","Requested service: "+serv
 const {data,error:rpcError}=await sb.rpc("submit_website_booking_request",{p_customer_name:name,p_customer_phone:phone,p_booking_date:date,p_start_time:time.length===5?time+":00":time,p_customer_email:null,p_city:city,p_locality:area,p_service_category_id:category?.id||null,p_guest_count:guests,p_estimated_hours:1,p_selected_dishes:[],p_dietary_preferences:cuisine==="Not applicable"?[]:[cuisine],p_allergy_notes:null,p_customer_notes:customerNotes});
 if(rpcError)throw Error("Booking couldn't be submitted. Please try again or contact support.");
 if(!data?.success||!data?.booking_id)throw Error(data?.message||"Booking wasn't accepted. Please try again.");
-status.innerHTML="Request received! Reference: <b>"+data.booking_id+"</b><br>Our team will check availability and send your quote on WhatsApp. No payment is taken now.";
+status.innerHTML="Request received! Your booking reference is <b>"+data.booking_id+"</b>. Check your booking below for the team's quote and pay securely inside ChefNearby.";
+$("trackBookingId").value=data.booking_id;$("trackPhone").value=phone;await checkBooking();
 toast("Booking request submitted");
 if(window.Capacitor?.isNativePlatform?.())import("@capacitor/haptics").then(m=>m.Haptics.notification({type:"SUCCESS"})).catch(()=>{});
 }catch(err){status.textContent=err.message||"Something went wrong. Please try again."}finally{btn.disabled=false;btn.innerHTML='Send booking request <span>→</span>'}
 });
+
+async function checkBooking(){
+ const id=$("trackBookingId").value.trim(),phone=$("trackPhone").value.replace(/[^0-9]/g,"");
+ const out=$("trackStatus"),btn=$("checkBooking");
+ if(!id||phone.length<10){out.textContent="Enter your booking reference and the phone number used for booking.";return}
+ btn.disabled=true;btn.textContent="Checking…";out.textContent="";
+ try{
+  const r=await fetch(FN+"chefnearby-booking-status",{method:"POST",headers,body:JSON.stringify({booking_id:id,phone})});
+  const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Booking not found.");
+  const b=d.booking,p=d.payment,advance=(b.total*p.advance_percent/100);
+  $("bookingPaymentPanel").hidden=false;
+  $("bookingSummary").innerHTML="<b>"+b.customer_name+"</b><br>"+b.city+(b.locality?", "+b.locality:"")+"<br>"+new Date(b.booking_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" · "+String(b.start_time).slice(0,5)+"<br><span class='status-chip'>"+b.status.replaceAll("_"," ")+"</span>";
+  $("bookingTotal").textContent="₹"+b.total.toLocaleString("en-IN",{maximumFractionDigits:2});
+  $("bookingAdvance").textContent="₹"+advance.toLocaleString("en-IN",{maximumFractionDigits:2})+" ("+p.advance_percent+"%)";
+  $("bookingBalance").textContent="₹"+(b.total-advance).toLocaleString("en-IN",{maximumFractionDigits:2});
+  const pay=$("payNow");
+  if(p.paid){pay.disabled=true;pay.textContent="✓ Advance payment verified";out.textContent="Payment received and verified. Your booking is confirmed."}
+  else if(p.can_pay){pay.disabled=false;pay.textContent="Pay advance securely →";out.textContent="Your quote is ready. Pay the advance below to confirm your booking."}
+  else{pay.disabled=true;pay.textContent="Awaiting quote / verification";out.textContent=b.status==="cancelled"?"This booking has been cancelled.":"Our team is checking availability and preparing your final quote. Refresh this screen after the quote is approved."}
+ }catch(e){$("bookingPaymentPanel").hidden=true;out.textContent=e.message||"Could not check booking."}
+ finally{btn.disabled=false;btn.textContent="Check booking status"}
+}
+$("checkBooking").addEventListener("click",checkBooking);
+$("payNow").addEventListener("click",async()=>{
+ const btn=$("payNow"),id=$("trackBookingId").value.trim(),phone=$("trackPhone").value.replace(/[^0-9]/g,"");
+ btn.disabled=true;btn.textContent="Creating secure checkout…";
+ try{
+  if(typeof window.Razorpay!=="function")throw Error("Secure checkout could not load. Check your internet and try again.");
+  const orderRes=await fetch(FN+"razorpay-create-order",{method:"POST",headers,body:JSON.stringify({booking_id:id,phone})});
+  const order=await orderRes.json();if(!orderRes.ok)throw Error(order.error||"Could not start payment.");
+  const checkout=new window.Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,name:"ChefNearby",description:order.description,order_id:order.order_id,prefill:{contact:phone},theme:{color:"#176b52"},
+   handler:async response=>{
+    $("trackStatus").textContent="Payment received by Razorpay. Verifying securely…";
+    try{
+     const vr=await fetch(FN+"razorpay-verify-payment",{method:"POST",headers,body:JSON.stringify({booking_id:id,phone,razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature})});
+     const verified=await vr.json();if(!vr.ok||!verified.success)throw Error(verified.message||verified.error||"Verification is still pending. Please refresh status.");
+     toast("Payment verified. Booking confirmed.");await checkBooking();
+    }catch(err){$("trackStatus").textContent=err.message+" Do not pay again until you refresh the booking status."}
+   },
+   modal:{ondismiss:()=>{btn.disabled=false;btn.textContent="Pay advance securely →";$("trackStatus").textContent="Payment window closed. Your booking is still awaiting payment."}}
+  });
+  checkout.on("payment.failed",r=>{$("trackStatus").textContent=r.error?.description||"Payment failed. You can retry after checking your booking status.";btn.disabled=false;btn.textContent="Retry secure payment →"});
+  checkout.open();
+ }catch(e){$("trackStatus").textContent=e.message||"Payment could not be started.";btn.disabled=false;btn.textContent="Pay advance securely →"}
+});
+
 $("partnerForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("partnerSubmit"),status=$("partnerStatus");btn.disabled=true;status.textContent="";
 try{
 if(!sb)throw Error("Secure connection is unavailable.");
