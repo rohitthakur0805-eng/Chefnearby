@@ -30,9 +30,9 @@ $('#assistantForm',panel).addEventListener('submit',async e=>{
 e.preventDefault();const input=$('#assistantText',panel);const text=input.value.trim();if(!text)return;input.value='';bubble(text,'user');history.push({role:'user',content:text});const waiting=document.createElement('div');waiting.className='assistant-msg';waiting.textContent=dict[lang()].thinking;messages.append(waiting);messages.scrollTop=messages.scrollHeight;
 try{
 const res=await fetch((config.supabaseUrl||'')+'/functions/v1/chefnearby-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':config.supabasePublishableKey||'','Authorization':'Bearer '+(config.supabasePublishableKey||'')},body:JSON.stringify({audience,messages:history.slice(-10)})});
-const data=await res.json();waiting.remove();if(!res.ok)throw new Error(data.error||'Unavailable');const reply=data.reply||dict[lang()].fallback;history.push({role:'assistant',content:reply});bubble(reply,'');
-}catch(err){waiting.remove();bubble(dict[lang()].fallback,'');}
+const raw=await res.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}waiting.remove();if(!res.ok){bubble(data.error||('Assistant error ('+res.status+'). Please try again.'),'');return;}const reply=data.reply||dict[lang()].fallback;history.push({role:'assistant',content:reply});bubble(reply,'');
+}catch(err){waiting.remove();bubble('Connection issue: '+(err&&err.message?err.message:dict[lang()].fallback),'');}
 });
 }
-document.addEventListener('DOMContentLoaded',()=>{const prefix=location.hostname.endsWith('github.io')?'/Chefnearby':'';if(prefix)$$('a[href^="/"]').forEach(a=>a.setAttribute('href',prefix+a.getAttribute('href')));nav();assistant();$$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear())});
+document.addEventListener('DOMContentLoaded',()=>{const prefix=location.hostname.endsWith('github.io')?'/Chefnearby':'';const canonical=document.querySelector('link[rel=canonical]');if(canonical&&location.hostname.endsWith('github.io'))canonical.href=location.origin+prefix+location.pathname.replace(/^\\/Chefnearby/,'');const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl&&location.hostname.endsWith('github.io'))ogUrl.content=canonical?canonical.href:location.href;if(prefix)$$('a[href^="/"]').forEach(a=>a.setAttribute('href',prefix+a.getAttribute('href')));nav();assistant();$$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear())});
 })();
