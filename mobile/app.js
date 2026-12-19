@@ -18,13 +18,13 @@ const name=$("customerName").value.trim(),phone=$("customerPhone").value.replace
 if(!/^[+]?[0-9]{10,15}$/.test(phone))throw Error("Please enter a valid WhatsApp number.");
 if(date<indiaToday())throw Error("Please select today or a future date.");
 const target=({"Party Chef":"private chef","Private Dining":"private chef","Daily Cook":"home cook","Babysitter / Nanny":"babysitter","Cleaner / Housekeeping":"cleaner","Event Decorator":"decorator","Makeup Artist / Beautician":"makeup artist"})[service]||service.toLowerCase();
-const {data:cats,error:catError}=await sb.from("service_categories").select("id,name,slug").eq("is_active",true);
-if(catError)throw Error("We couldn't load service options. Please try again.");
+const {data:cats}=await sb.from("service_categories").select("id,name,slug").eq("is_active",true);
+// Category rows may not yet be configured in this project. The booking RPC accepts a nullable category ID, so keep the request usable while the catalogue is being populated.
 const slug=target.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const category=(cats||[]).find(x=>(x.name||"").toLowerCase().trim()===target||(x.slug||"").toLowerCase().trim()===slug);
-if(!category)throw Error("This service is not open for online booking yet. Please contact support.");
-const customerNotes=["ChefNearby Android app request","Service: "+service,"Cuisine: "+cuisine,"Guest count: "+guests,notes].filter(Boolean).join("\n");
-const {data,error:rpcError}=await sb.rpc("submit_website_booking_request",{p_customer_name:name,p_customer_phone:phone,p_booking_date:date,p_start_time:time.length===5?time+":00":time,p_customer_email:null,p_city:city,p_locality:area,p_service_category_id:category.id,p_guest_count:guests,p_estimated_hours:1,p_selected_dishes:[],p_dietary_preferences:cuisine==="Not applicable"?[]:[cuisine],p_allergy_notes:null,p_customer_notes:customerNotes});
+
+const customerNotes=["ChefNearby Android app request","Requested service: "+service,"Cuisine: "+cuisine,"Guest count: "+guests,notes].filter(Boolean).join("\n");
+const {data,error:rpcError}=await sb.rpc("submit_website_booking_request",{p_customer_name:name,p_customer_phone:phone,p_booking_date:date,p_start_time:time.length===5?time+":00":time,p_customer_email:null,p_city:city,p_locality:area,p_service_category_id:category?.id||null,p_guest_count:guests,p_estimated_hours:1,p_selected_dishes:[],p_dietary_preferences:cuisine==="Not applicable"?[]:[cuisine],p_allergy_notes:null,p_customer_notes:customerNotes});
 if(rpcError)throw Error("Booking couldn't be submitted. Please try again or contact support.");
 if(!data?.success||!data?.booking_id)throw Error(data?.message||"Booking wasn't accepted. Please try again.");
 status.innerHTML="Request received! Reference: <b>"+data.booking_id+"</b><br>Our team will check availability and send your quote on WhatsApp. No payment is taken now.";
