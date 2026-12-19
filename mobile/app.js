@@ -86,10 +86,10 @@ $("payNow").addEventListener("click",async()=>{
 
 
 function toE164(value){
- const raw=String(value||"").trim().replace(/[\\s()-]/g,"");
- if(/^\\+91[6-9]\\d{9}$/.test(raw))return raw;
- if(/^91[6-9]\\d{9}$/.test(raw))return "+"+raw;
- if(/^[6-9]\\d{9}$/.test(raw))return "+91"+raw;
+ const raw=String(value||"").trim().replace(/[\s()-]/g,"");
+ if(/^\+91[6-9]\d{9}$/.test(raw))return raw;
+ if(/^91[6-9]\d{9}$/.test(raw))return "+"+raw;
+ if(/^[6-9]\d{9}$/.test(raw))return "+91"+raw;
  throw Error("Enter a valid Indian mobile number with 10 digits.");
 }
 async function loadCustomerAccount(user){
@@ -140,7 +140,7 @@ $("verifyOtp").addEventListener("click",async()=>{
  const btn=$("verifyOtp"),out=$("authStatus");btn.disabled=true;out.textContent="Verifying code…";
  try{
   const phone=toE164($("authPhone").value),token=$("authOtp").value.trim();
-  if(!/^\\d{6}$/.test(token))throw Error("Enter the 6-digit OTP.");
+  if(!/^\d{6}$/.test(token))throw Error("Enter the 6-digit OTP.");
   const {data,error}=await sb.auth.verifyOtp({phone,token,type:"sms"});
   if(error)throw error;
   await loadCustomerAccount(data.user);
