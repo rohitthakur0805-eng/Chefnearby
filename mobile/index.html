@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#176b52"><title>ChefNearby – Book Home Services</title>
 <link rel="stylesheet" href="./styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -15,7 +16,7 @@
 <div class="section-head"><div><small>EXPLORE SERVICES</small><h2>Find your professional</h2></div><span class="count">17 services</span></div>
 <div id="serviceGrid" class="service-grid"></div>
 <div class="promo"><div><small>ARE YOU A PROFESSIONAL?</small><h3>Work on your schedule.</h3><p>Join ChefNearby and receive service opportunities.</p><button class="light-btn" data-go="partnerScreen">Apply to join →</button></div><div class="promo-icon">👨‍🍳</div></div>
-<div class="steps"><small>HOW IT WORKS</small><h2>Booking made simple</h2><div class="step"><b>01</b><div><strong>Choose a service</strong><p>Tell us what you need and when.</p></div></div><div class="step"><b>02</b><div><strong>Get a confirmed quote</strong><p>Our team checks availability and shares pricing.</p></div></div><div class="step"><b>03</b><div><strong>Confirm securely</strong><p>Pay the 60% advance through a booking-specific Razorpay link.</p></div></div></div>
+<div class="steps"><small>HOW IT WORKS</small><h2>Booking made simple</h2><div class="step"><b>01</b><div><strong>Choose a service</strong><p>Tell us what you need and when.</p></div></div><div class="step"><b>02</b><div><strong>Get a confirmed quote</strong><p>Our team checks availability and shares pricing.</p></div></div><div class="step"><b>03</b><div><strong>Confirm securely</strong><p>Pay the approved advance directly through Razorpay inside ChefNearby.</p></div></div></div>
 </section>
 <section id="bookingScreen" class="screen">
 <div class="page-heading"><small>BOOK A SERVICE</small><h1>Let's plan your booking.</h1><p>Send a request. Our team will confirm availability and the final quote before payment.</p></div>
@@ -27,8 +28,23 @@
 <div class="two-fields"><label>Guests / people<input id="guests" type="number" min="1" max="500" value="2"></label><label>Cuisine / preference<select id="cuisine"><option>Not applicable</option><option>North Indian</option><option>South Indian</option><option>Chinese</option><option>Continental</option><option>Italian</option><option>Multi-cuisine</option><option>Other / discuss</option></select></label></div>
 <label>Special requirements<textarea id="notes" rows="3" placeholder="Occasion, menu, duties, dietary needs…"></textarea></label>
 <button class="primary-btn" id="submitBooking" type="submit">Send booking request <span>→</span></button>
-<p class="fine-print">No payment is taken now. After availability and quote approval, we'll share a secure 60% advance payment link.</p><div id="bookingStatus" class="status" aria-live="polite"></div>
+<p class="fine-print">No WhatsApp payment links. After the team verifies availability and publishes your final quote, pay the advance directly inside ChefNearby using Razorpay.</p><div id="bookingStatus" class="status" aria-live="polite"></div>
 </form>
+<div class="page-heading"><small>YOUR BOOKINGS</small><h2>Track & pay securely</h2><p>Use your booking reference and booking phone number to view the quote and pay inside the app.</p></div>
+<div class="form-card">
+<label>Booking reference<input id="trackBookingId" autocomplete="off" placeholder="Paste booking reference"></label>
+<label>Booking phone number<input id="trackPhone" type="tel" inputmode="tel" placeholder="10-digit phone number"></label>
+<button class="secondary-btn" id="checkBooking" type="button">Check booking status</button>
+<div id="trackStatus" class="status" aria-live="polite"></div>
+<div id="bookingPaymentPanel" class="payment-panel" hidden>
+<div id="bookingSummary"></div>
+<div class="payment-line"><span>Final booking amount</span><b id="bookingTotal">₹0</b></div>
+<div class="payment-line"><span>Advance to confirm</span><b id="bookingAdvance">₹0</b></div>
+<div class="payment-line"><span>Balance after service</span><b id="bookingBalance">₹0</b></div>
+<button class="primary-btn" id="payNow" type="button" disabled>Awaiting quote / verification</button>
+<p class="fine-print">Payments are verified on ChefNearby's server against Razorpay. Your booking is confirmed only after successful verification.</p>
+</div>
+</div>
 </section>
 <section id="partnerScreen" class="screen">
 <div class="page-heading"><small>JOIN OUR NETWORK</small><h1>Build your work around life.</h1><p>Apply as a chef, cook or home-service professional. Our team reviews every application.</p></div>
