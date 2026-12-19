@@ -16,7 +16,10 @@ $("shareApp").addEventListener("click",async()=>{const text="Book trusted chefs,
 $("bookingForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("submitBooking"),status=$("bookingStatus");btn.disabled=true;btn.textContent="Sending request…";status.textContent="";
 try{
 if(!sb)throw Error("Secure connection is unavailable. Please try again.");
-const name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/[\s()-]/g,""),service=$("service").value,city=$("city").value,area=$("area").value.trim(),date=$("date").value,time=$("time").value,guests=Math.max(1,Math.min(500,Number($("guests").value)||1)),cuisine=$("cuisine").value,notes=$("notes").value.trim();
+const {data:{session}}=await sb.auth.getSession();
+if(!session?.user?.phone){status.textContent="Please verify your mobile number first. Opening your account…";go("accountScreen");return;}
+const name=$("customerName").value.trim(),phone=session.user.phone,service=$("service").value,city=$("city").value,area=$("area").value.trim(),date=$("date").value,time=$("time").value,guests=Math.max(1,Math.min(500,Number($("guests").value)||1)),cuisine=$("cuisine").value,notes=$("notes").value.trim();
+$("customerPhone").value=phone;
 if(!/^[+]?[0-9]{10,15}$/.test(phone))throw Error("Please enter a valid WhatsApp number.");
 if(date<indiaToday())throw Error("Please select today or a future date.");
 const target=service.toLowerCase();
@@ -80,6 +83,92 @@ $("payNow").addEventListener("click",async()=>{
   checkout.open();
  }catch(e){$("trackStatus").textContent=e.message||"Payment could not be started.";btn.disabled=false;btn.textContent="Pay advance securely →"}
 });
+
+
+function toE164(value){
+ const raw=String(value||"").trim().replace(/[\\s()-]/g,"");
+ if(/^\\+91[6-9]\\d{9}$/.test(raw))return raw;
+ if(/^91[6-9]\\d{9}$/.test(raw))return "+"+raw;
+ if(/^[6-9]\\d{9}$/.test(raw))return "+91"+raw;
+ throw Error("Enter a valid Indian mobile number with 10 digits.");
+}
+async function loadCustomerAccount(user){
+ if(!user)return;
+ $("authCard").hidden=true;$("profilePanel").hidden=false;
+ $("verifiedPhone").textContent="Verified mobile: "+(user.phone||"");
+ $("trackPhone").value=user.phone||"";$("customerPhone").value=user.phone||"";
+ const {data,error}=await sb.from("profiles").select("full_name,email,address_line1,address_line2,area,city,state,pincode").eq("id",user.id).single();
+ if(error)throw error;
+ $("profileTitle").textContent=data.full_name||"Your profile";
+ $("profileName").value=data.full_name||user.user_metadata?.full_name||"";
+ $("profileEmail").value=data.email||user.email||"";
+ $("profileAddress1").value=data.address_line1||"";$("profileAddress2").value=data.address_line2||"";
+ $("profileArea").value=data.area||"";$("profilePincode").value=data.pincode||"";
+ $("profileCity").value=data.city||"Bengaluru";$("profileState").value=data.state||"Karnataka";
+ $("customerName").value=data.full_name||"";
+ await loadBookingHistory(user);
+}
+async function loadBookingHistory(user){
+ const box=$("bookingHistory");box.replaceChildren();
+ const {data,error}=await sb.from("website_booking_requests").select("id,customer_name,booking_date,start_time,booking_status,estimated_total,currency,city,locality,created_at").eq("customer_user_id",user.id).order("created_at",{ascending:false}).limit(30);
+ if(error){box.textContent="Booking history could not be loaded: "+error.message;return;}
+ if(!data?.length){box.textContent="No bookings yet. Your requests will appear here.";return;}
+ data.forEach(b=>{
+  const card=document.createElement("article");card.className="history-card";
+  const title=document.createElement("strong");title.textContent=b.customer_name+" · "+(b.city||"");card.append(title);
+  const detail=document.createElement("p");detail.textContent=new Date(b.booking_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" · "+String(b.start_time).slice(0,5)+(b.locality?" · "+b.locality:"");card.append(detail);
+  const meta=document.createElement("div");meta.className="history-meta";
+  const status=document.createElement("span");status.className="status-chip";status.textContent=String(b.booking_status||"pending").replaceAll("_"," ");meta.append(status);
+  const amount=document.createElement("b");amount.textContent=b.estimated_total?new Intl.NumberFormat("en-IN",{style:"currency",currency:b.currency||"INR",maximumFractionDigits:0}).format(Number(b.estimated_total)):"Quote pending";meta.append(amount);card.append(meta);
+  const view=document.createElement("button");view.className="secondary-btn";view.type="button";view.textContent="View quote & payment";
+  view.addEventListener("click",()=>{$("trackBookingId").value=b.id;$("trackPhone").value=user.phone||"";go("bookingScreen");checkBooking()});card.append(view);box.append(card);
+ });
+}
+$("sendOtp").addEventListener("click",async()=>{
+ const btn=$("sendOtp"),out=$("authStatus");btn.disabled=true;out.textContent="Sending verification code…";
+ try{
+  const phone=toE164($("authPhone").value),fullName=$("authFullName").value.trim();
+  if(fullName.length<2)throw Error("Enter your full name first.");
+  const {error}=await sb.auth.signInWithOtp({phone,options:{data:{full_name:fullName},channel:"sms"}});
+  if(error)throw error;
+  $("authPhone").value=phone;$("otpPanel").hidden=false;
+  out.textContent="OTP sent to "+phone+". Enter the 6-digit code. If it does not arrive, SMS provider setup may be incomplete.";
+ }catch(e){out.textContent=e.message||"Could not send OTP."}
+ finally{btn.disabled=false}
+});
+$("verifyOtp").addEventListener("click",async()=>{
+ const btn=$("verifyOtp"),out=$("authStatus");btn.disabled=true;out.textContent="Verifying code…";
+ try{
+  const phone=toE164($("authPhone").value),token=$("authOtp").value.trim();
+  if(!/^\\d{6}$/.test(token))throw Error("Enter the 6-digit OTP.");
+  const {data,error}=await sb.auth.verifyOtp({phone,token,type:"sms"});
+  if(error)throw error;
+  await loadCustomerAccount(data.user);
+  $("authStatus").textContent="Mobile verified. Your account is ready.";
+  $("profileStatus").textContent="Signed in securely.";toast("Welcome to ChefNearby");
+ }catch(e){out.textContent=e.message||"OTP verification failed."}
+ finally{btn.disabled=false}
+});
+$("saveProfile").addEventListener("click",async()=>{
+ const btn=$("saveProfile"),out=$("profileStatus");btn.disabled=true;out.textContent="Saving your details…";
+ try{
+  const {data:{user}}=await sb.auth.getUser();if(!user)throw Error("Please sign in again.");
+  const values={full_name:$("profileName").value.trim(),email:$("profileEmail").value.trim()||null,address_line1:$("profileAddress1").value.trim()||null,address_line2:$("profileAddress2").value.trim()||null,area:$("profileArea").value.trim()||null,pincode:$("profilePincode").value.trim()||null,city:$("profileCity").value.trim()||null,state:$("profileState").value.trim()||null,updated_at:new Date().toISOString()};
+  if(values.full_name.length<2)throw Error("Please enter your name.");
+  const {error}=await sb.from("profiles").update(values).eq("id",user.id);if(error)throw error;
+  $("customerName").value=values.full_name;out.textContent="Profile updated successfully.";toast("Account details saved");
+ }catch(e){out.textContent=e.message||"Profile update failed."}
+ finally{btn.disabled=false}
+});
+$("signOut").addEventListener("click",async()=>{
+ const {error}=await sb.auth.signOut();if(error){$("profileStatus").textContent=error.message;return;}
+ $("authCard").hidden=false;$("profilePanel").hidden=true;$("bookingHistory").textContent="Sign in to view your bookings.";$("authOtp").value="";$("otpPanel").hidden=true;$("authStatus").textContent="You have signed out.";toast("Signed out");
+});
+async function restoreCustomerSession(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(session?.user){try{await loadCustomerAccount(session.user)}catch(e){$("profileStatus").textContent="Account profile is being prepared. Refresh in a moment."}}
+}
+if(sb){restoreCustomerSession();sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){$("authCard").hidden=false;$("profilePanel").hidden=true;$("bookingHistory").textContent="Sign in to view your bookings."}else if(event==="SIGNED_IN"&&session?.user){setTimeout(()=>loadCustomerAccount(session.user).catch(e=>$("profileStatus").textContent=e.message),0)}})}
 
 $("partnerForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("partnerSubmit"),status=$("partnerStatus");btn.disabled=true;status.textContent="";
 try{
