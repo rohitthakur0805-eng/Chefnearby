@@ -23,7 +23,7 @@ const target=service.toLowerCase();
 const {data:cats}=await sb.from("service_categories").select("id,name,slug").eq("is_active",true);
 // Category rows may not yet be configured in this project. The booking RPC accepts a nullable category ID, so keep the request usable while the catalogue is being populated.
 const slug=target.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const category=(cats||[]).find(x=>(x.name||"").toLowerCase().trim()===target||(x.slug||"").toLowerCase().trim()===slug);
+const category=(cats||[]).find(x=>(x.slug||"").toLowerCase().trim()===slug)||(cats||[]).find(x=>(x.name||"").toLowerCase().trim()===target);
 
 const customerNotes=["ChefNearby Android app request","Requested service: "+service,"Cuisine: "+cuisine,"Guest count: "+guests,notes].filter(Boolean).join("\n");
 const {data,error:rpcError}=await sb.rpc("submit_website_booking_request",{p_customer_name:name,p_customer_phone:phone,p_booking_date:date,p_start_time:time.length===5?time+":00":time,p_customer_email:null,p_city:city,p_locality:area,p_service_category_id:category?.id||null,p_guest_count:guests,p_estimated_hours:1,p_selected_dishes:[],p_dietary_preferences:cuisine==="Not applicable"?[]:[cuisine],p_allergy_notes:null,p_customer_notes:customerNotes});
