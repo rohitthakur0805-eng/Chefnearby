@@ -19,7 +19,7 @@ if(!sb)throw Error("Secure connection is unavailable. Please try again.");
 const name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/[\s()-]/g,""),service=$("service").value,city=$("city").value,area=$("area").value.trim(),date=$("date").value,time=$("time").value,guests=Math.max(1,Math.min(500,Number($("guests").value)||1)),cuisine=$("cuisine").value,notes=$("notes").value.trim();
 if(!/^[+]?[0-9]{10,15}$/.test(phone))throw Error("Please enter a valid WhatsApp number.");
 if(date<indiaToday())throw Error("Please select today or a future date.");
-const target=({"Party Chef":"private chef","Private Dining":"private chef","Daily Cook":"home cook","Babysitter / Nanny":"babysitter","Cleaner / Housekeeping":"cleaner","Event Decorator":"decorator","Makeup Artist / Beautician":"makeup artist"})[service]||service.toLowerCase();
+const target=service.toLowerCase();
 const {data:cats}=await sb.from("service_categories").select("id,name,slug").eq("is_active",true);
 // Category rows may not yet be configured in this project. The booking RPC accepts a nullable category ID, so keep the request usable while the catalogue is being populated.
 const slug=target.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
