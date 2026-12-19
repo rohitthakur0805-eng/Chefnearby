@@ -1,6 +1,6 @@
 window.CHEFNEARME = {
 brand: 'ChefNearby',
-domain: 'https://chefnearby.in',
+domain: 'https://rohitthakur0805-eng.github.io/Chefnearby',
 whatsapp: '917987142929',
 
 supabaseUrl: 'https://oahnbjpiqrdrqnzfpges.supabase.co',
