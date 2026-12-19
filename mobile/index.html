@@ -100,6 +100,15 @@
 <div id="savedAddressList" class="history-list"><p class="fine-print">Sign in to manage saved addresses.</p></div>
 <div class="page-heading"><small>BOOKING HISTORY</small><h2>Your requests & payments</h2><p>Only bookings linked to your verified account appear here.</p></div>
 <div id="bookingHistory" class="history-list"><p class="fine-print">Sign in to view your bookings.</p></div>
+<div class="page-heading"><small>BOOKING HELP</small><h2>Cancellation, refund or complaint</h2><p>Send a request linked to your booking. Our operations team will review it.</p></div>
+<div class="form-card">
+<label>Booking reference<input id="supportBookingId" placeholder="Paste booking reference"></label>
+<label>Request type<select id="supportType"><option value="cancellation">Cancel booking</option><option value="refund">Refund request</option><option value="complaint">Raise a complaint</option><option value="other">Other help</option></select></label>
+<label>Reason<input id="supportReason" placeholder="Short reason" required></label>
+<label>Details<textarea id="supportDetails" rows="3" placeholder="Tell us what happened or what help you need"></textarea></label>
+<button class="primary-btn" id="sendSupportRequest" type="button">Submit request <span>→</span></button>
+<div id="supportStatus" class="status" aria-live="polite"></div>
+</div>
 <div class="account-card"><div class="account-icon">💬</div><h3>Customer support</h3><p>Contact our team with your booking reference.</p><a class="primary-btn link-btn" href="https://wa.me/917987142929" target="_blank" rel="noopener">Chat on WhatsApp →</a></div>
 <div class="account-links"><a href="https://rohitthakur0805-eng.github.io/Chefnearby/privacy.html" target="_blank">Privacy policy ↗</a><a href="https://rohitthakur0805-eng.github.io/Chefnearby/terms.html" target="_blank">Terms & conditions ↗</a><span>App version 1.1 · ChefNearby</span></div>
 </section>
