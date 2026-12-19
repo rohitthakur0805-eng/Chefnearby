@@ -12,6 +12,24 @@ document.addEventListener('DOMContentLoaded',()=>{
   data.forEach(row=>{
    const card=el('article','card');const title=row.full_name||row.contact_name||row.customer_name||'Request';card.append(el('h3',null,title));
    fields.forEach(k=>{if(row[k]!==null&&row[k]!==undefined&&row[k]!=='')card.append(el('p','help',k.replace(/_/g,' ')+': '+(Array.isArray(row[k])?row[k].join(', '):row[k])));});
+   if(table==='website_booking_requests'){
+    const quoteBox=el('div','field');quoteBox.style.marginTop='12px';
+    const quote=el('input');quote.type='number';quote.min='1';quote.step='1';quote.placeholder='Final quote amount (₹)';quote.value=row.estimated_total||'';
+    const quoteBtn=el('button','btn small','Save quote & create payment link');quoteBtn.type='button';
+    quoteBtn.onclick=async()=>{
+      const amount=Number(quote.value);if(!Number.isFinite(amount)||amount<1){status.textContent='Enter a valid final quote amount.';return;}
+      quoteBtn.disabled=true;quoteBtn.textContent='Saving quote…';
+      const {error}=await client.from('website_booking_requests').update({estimated_total:amount,booking_status:'quoted',updated_at:new Date().toISOString()}).eq('id',row.id);
+      if(error){status.textContent='Quote save failed: '+error.message;quoteBtn.disabled=false;quoteBtn.textContent='Save quote & create payment link';return;}
+      const link=location.origin+(location.pathname.includes('/Chefnearby/')?'/Chefnearby/pay/':'/pay/')+'?booking='+encodeURIComponent(row.id);
+      try{await navigator.clipboard.writeText(link);status.textContent='Quote saved. Secure payment link copied.';}catch{status.textContent='Quote saved. Payment link: '+link;}
+      const wa=String(row.customer_phone||'').replace(/[^0-9]/g,'');
+      const msg='Your ChefNearby booking quote is ₹'+amount+'. Pay the 60% advance securely here: '+link+' . Please use your registered phone number at checkout.';
+      const a=el('a','btn secondary small','Send payment link on WhatsApp');a.href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';quoteBox.append(a);
+      quoteBtn.textContent='Quote saved ✓';
+    };
+    quoteBox.append(quote,quoteBtn);card.append(quoteBox);
+   }
    if(statusColumn&&statuses){const line=el('div','hero-actions');const select=el('select','lang');statuses.forEach(s=>{const o=el('option',null,s);o.value=s;select.append(o)});select.value=row[statusColumn];const button=el('button','btn small','Update status');button.type='button';button.onclick=async()=>{button.disabled=true;const {error}=await client.from(table).update({[statusColumn]:select.value,updated_at:new Date().toISOString()}).eq('id',row.id);if(error){status.textContent='Update failed: '+error.message;button.disabled=false;}else{status.textContent=label+' status updated.';await refresh();}};line.append(select,button);card.append(line);}
    wrap.append(card);
   });
