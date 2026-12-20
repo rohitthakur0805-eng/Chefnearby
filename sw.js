@@ -1,4 +1,4 @@
-const CACHE = 'chefnearby-multipage-v4-assistant-guidance';
+const CACHE = 'chefnearby-multipage-v5-mobile-nav-fix';
 const CORE = [
  './','./index.html','./config.js','./supabase.js','./catalog.js',
  './manifest.webmanifest','./icon.svg','./assets/site.css','./assets/site.js',
