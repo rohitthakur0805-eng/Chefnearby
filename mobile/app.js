@@ -1,4 +1,4 @@
-const CFG={url:"https://oahnbjpiqrdrqnzfpges.supabase.co",key:"sb_publishable_ktr08DmYNTXjPHfWRi_EmA_ywYfmeyV",whatsapp:"917987142929"};
+const [CFG={url:"https://oahnbjpiqrdrqnzfpges.supabase.co",key:"sb_publishable_ktr08DmYNTXjPHfWRi_EmA_ywYfmeyV",whatsapp:"917987142929"};
 const FN=CFG.url+"/functions/v1/";
 const headers={"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key};
 const SERVICES=[
@@ -232,17 +232,6 @@ async function restoreCustomerSession(){
 }
 if(sb){restoreCustomerSession();sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){$("authCard").hidden=false;$("profilePanel").hidden=true;$("bookingHistory").textContent="Sign in to view your bookings."}else if(event==="SIGNED_IN"&&session?.user){setTimeout(()=>loadCustomerAccount(session.user).catch(e=>$("profileStatus").textContent=e.message),0)}})}
 
-$("partnerForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("partnerSubmit"),status=$("partnerStatus");btn.disabled=true;status.textContent="";
-try{
-if(!sb)throw Error("Secure connection is unavailable.");
-const name=$("partnerName").value.trim(),phone=$("partnerPhone").value.replace(/[\s()-]/g,""),city=$("partnerCity").value.trim(),role=$("partnerRole").value,experience=$("partnerExperience").value.trim(),speciality=$("partnerSkills").value.trim(),areas=$("partnerAreas").value.split(",").map(x=>x.trim()).filter(Boolean),details=$("partnerDetails").value.trim();
-if(!/^[+]?[0-9]{10,15}$/.test(phone))throw Error("Please enter a valid phone number.");
-const {error}=await sb.from("professional_applications").insert({full_name:name,phone,city,role,experience,speciality,service_areas:areas,details:details||null});
-if(error)throw Error("Application couldn't be saved. Please try again or contact support.");
-status.textContent="Application received. Our team will review your details and contact you.";
-toast("Application submitted");
-}catch(err){status.textContent=err.message||"Please try again."}finally{btn.disabled=false;btn.innerHTML='Submit application <span>→</span>'}
-});
 if(window.Capacitor?.isNativePlatform?.()){
 import("@capacitor/status-bar").then(({StatusBar,Style})=>{StatusBar.setStyle({style:Style.Light}).catch(()=>{});StatusBar.setBackgroundColor({color:"#ffffff"}).catch(()=>{})}).catch(()=>{});
 import("@capacitor/network").then(({Network})=>Network.addListener("networkStatusChange",s=>{if(!s.connected)toast("You're offline. Reconnect to send requests.")})).catch(()=>{});
