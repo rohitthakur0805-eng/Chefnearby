@@ -25,6 +25,51 @@ function renderServices(){
 }
 document.querySelectorAll("[data-tab],[data-go]").forEach(el=>el.addEventListener("click",()=>go(el.dataset.tab||el.dataset.go)));
 $("date").min=indiaToday();$("date").value=indiaToday();renderServices();
+let recipeRows=[],activeCuisine="all";
+const titleCase=s=>String(s||"").replaceAll("-"," ").replace(/\b\w/g,c=>c.toUpperCase());
+async function loadRecipes(){
+ const grid=$("recipeGrid"),filters=$("recipeFilters");if(!grid||!sb)return;
+ grid.replaceChildren();const loading=document.createElement("div");loading.className="empty";loading.textContent="Loading recipes…";grid.append(loading);
+ const {data,error}=await sb.from("dishes").select("id,name,cuisine_region,description,image_url,food_type,contains_egg,prep_time_minutes,cook_time_minutes,total_time_minutes,recipe_ingredients,recipe_instructions,recipe_tips,servings,is_active").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true}).limit(100);
+ if(error){grid.replaceChildren();const el=document.createElement("div");el.className="empty";el.textContent="Recipes are temporarily unavailable. Please try again later.";grid.append(el);$("recipeStatus").textContent=error.message;return}
+ recipeRows=data||[];const cuisines=[...new Set(recipeRows.map(x=>x.cuisine_region).filter(Boolean))].sort();
+ filters.innerHTML='<button type="button" class="filter-chip active" data-cuisine="all">All cuisines</button>'+cuisines.map(c=>'<button type="button" class="filter-chip" data-cuisine="'+String(c).replaceAll('"','&quot;')+'">'+titleCase(c)+'</button>').join("");
+ filters.addEventListener("click",e=>{const b=e.target.closest("[data-cuisine]");if(!b)return;activeCuisine=b.dataset.cuisine;filters.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x===b));drawRecipes()});
+ $("recipeSearch").addEventListener("input",drawRecipes);
+ grid.addEventListener("click",e=>{
+  const toggle=e.target.closest("[data-recipe-toggle]");if(toggle){const panel=grid.querySelector('[data-recipe-detail="'+toggle.dataset.recipeToggle+'"]');if(panel){panel.hidden=!panel.hidden;toggle.textContent=panel.hidden?"View recipe ↓":"Hide recipe ↑"}return}
+  const book=e.target.closest("[data-book-dish]");if(book){const dish=recipeRows.find(x=>x.id===book.dataset.bookDish);if(dish){$("service").value="Private Chef";$("cuisine").value="Multi-cuisine";$("notes").value="Please prepare this dish: "+dish.name+(dish.description?" · "+dish.description:"");go("bookingScreen")}return}
+ });
+ drawRecipes();$("recipeStatus").textContent=recipeRows.length+" dishes available in the ChefNearby kitchen.";
+}
+function drawRecipes(){
+ const grid=$("recipeGrid");if(!grid)return;grid.replaceChildren();
+ const q=($("recipeSearch")?.value||"").trim().toLowerCase();
+ const list=recipeRows.filter(d=>(activeCuisine==="all"||d.cuisine_region===activeCuisine)&&(!q||[d.name,d.cuisine_region,d.description].join(" ").toLowerCase().includes(q)));
+ if(!list.length){const el=document.createElement("div");el.className="empty";el.textContent="No dishes match this search. Try another cuisine or keyword.";grid.append(el);return}
+ list.forEach(d=>{
+  const card=document.createElement("article");card.className="recipe-card";
+  if(d.image_url){const img=document.createElement("img");img.className="recipe-photo";img.src=d.image_url;img.alt=d.name;img.loading="lazy";img.onerror=()=>{img.hidden=true};card.append(img)}
+  const body=document.createElement("div");body.className="recipe-body";
+  const cuisine=document.createElement("small");cuisine.className="recipe-cuisine";cuisine.textContent=titleCase(d.cuisine_region||"ChefNearby kitchen");
+  const name=document.createElement("h3");name.textContent=d.name;
+  const desc=document.createElement("p");desc.textContent=d.description||"A dish from the ChefNearby kitchen.";
+  const meta=document.createElement("div");meta.className="recipe-meta";meta.textContent=[d.total_time_minutes?d.total_time_minutes+" min":"",d.food_type||"",d.contains_egg?"Contains egg":""].filter(Boolean).join(" · ");
+  const actions=document.createElement("div");actions.className="recipe-actions";
+  const view=document.createElement("button");view.type="button";view.className="secondary-btn";view.dataset.recipeToggle=d.id;view.textContent="View recipe ↓";
+  const book=document.createElement("button");book.type="button";book.className="primary-btn";book.dataset.bookDish=d.id;book.textContent="Book a chef →";actions.append(view,book);body.append(cuisine,name,desc,meta,actions);
+  const detail=document.createElement("div");detail.className="recipe-detail";detail.dataset.recipeDetail=d.id;detail.hidden=true;
+  const intro=document.createElement("p");intro.textContent=d.recipe_intro||"Ingredients and preparation";detail.append(intro);
+  const ingTitle=document.createElement("b");ingTitle.textContent="Ingredients";detail.append(ingTitle);
+  const ingredients=Array.isArray(d.recipe_ingredients)?d.recipe_ingredients:[];
+  const ul=document.createElement("ul");ingredients.forEach(x=>{const li=document.createElement("li");li.textContent=[x.quantity,x.name].filter(Boolean).join(" ");ul.append(li)});if(!ingredients.length){const li=document.createElement("li");li.textContent="Ingredient list coming soon.";ul.append(li)}detail.append(ul);
+  const stepsTitle=document.createElement("b");stepsTitle.textContent="Preparation";detail.append(stepsTitle);
+  const steps=Array.isArray(d.recipe_instructions)?d.recipe_instructions:[];
+  const ol=document.createElement("ol");steps.forEach(x=>{const li=document.createElement("li");li.textContent=typeof x==="string"?x:(x.text||x.instruction||"");ol.append(li)});if(!steps.length){const li=document.createElement("li");li.textContent="Preparation method coming soon.";ol.append(li)}detail.append(ol);
+  body.append(detail);card.append(body);grid.append(card);
+ });
+}
+loadRecipes();
 $("shareApp").addEventListener("click",async()=>{const text="Book trusted chefs, cooks and home-service professionals with ChefNearby.";try{if(window.Capacitor?.isNativePlatform?.()){const {Share}=await import("@capacitor/share");await Share.share({title:"ChefNearby – Book Home Services",text,url:"https://rohitthakur0805-eng.github.io/Chefnearby/"})}else if(navigator.share)await navigator.share({title:"ChefNearby",text,url:"https://rohitthakur0805-eng.github.io/Chefnearby/"});else{await navigator.clipboard.writeText("https://rohitthakur0805-eng.github.io/Chefnearby/");toast("App link copied")}}catch(e){toast("Share cancelled")}});
 $("bookingForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("submitBooking"),status=$("bookingStatus");btn.disabled=true;btn.textContent="Sending request…";status.textContent="";
 try{
