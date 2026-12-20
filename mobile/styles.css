@@ -40,3 +40,34 @@
 .brand-mark img{display:block;width:100%;height:100%;object-fit:cover}
 .brand-copy strong{letter-spacing:-.45px}
 .brand-copy small{letter-spacing:.01em}
+
+/* Customer app premium visual refresh */
+:root{--green:#087a58;--deep:#07513d;--paper:#f4f7f4;--line:#e2eae4;--ink:#17251e}
+body{background:radial-gradient(ellipse at 82% -12%,#e2f1e7 0,transparent 34%),var(--paper)}
+.app-shell{max-width:600px}
+.top{height:74px;padding:11px 20px;box-shadow:0 5px 22px #153c2610}
+.brand-mark{width:44px;height:44px;border-radius:14px;overflow:hidden;box-shadow:0 5px 14px #087a5825}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.brand-copy strong{font-size:17px}
+main{padding:0 19px}
+.welcome{position:relative;overflow:hidden;background:linear-gradient(135deg,#e0f1e7 0%,#f5f3e8 76%);border:1px solid #e0e9df;border-radius:25px;padding:29px 22px 24px;box-shadow:0 8px 25px #193b2509}
+.welcome:after{content:"";position:absolute;width:155px;height:155px;border-radius:50%;right:-60px;top:-55px;border:1px solid #087a581b;background:#087a5808}
+h1{font-size:36px;letter-spacing:-1.5px}
+.section-head h2,.steps h2{font-size:22px;letter-spacing:-.8px}
+.service-search input{padding:14px 15px;border-radius:14px;border-color:#dfe8df;box-shadow:0 4px 14px #183d2408}
+.service-filters{gap:7px}
+.filter-chip{border-radius:30px;padding:9px 13px;font-weight:750}
+.service-grid{gap:12px}
+.service-card{border-radius:19px;min-height:136px;padding:16px;border-color:#e2eae3;box-shadow:0 6px 18px #183d2409;transition:transform .16s,box-shadow .16s}
+.service-card:active{transform:scale(.985)}
+.service-card .emoji{font-size:27px}
+.service-card strong{font-size:13px;letter-spacing:-.15px}
+.promo{border-radius:22px;background:linear-gradient(135deg,#07513d,#0a7655);box-shadow:0 9px 22px #07513d25}
+.form-card,.account-card{border-radius:21px;box-shadow:0 7px 22px #193b2509}
+.form-card input,.form-card select,.form-card textarea{border-radius:13px;padding:13px}
+.primary-btn{border-radius:14px;background:linear-gradient(135deg,#0a805c,#075a43);box-shadow:0 7px 16px #087a5825}
+.secondary-btn{border-radius:13px}
+.tabbar{height:calc(72px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #193b2508}
+.tab{font-size:10px}
+.tab.active i{background:#e7f2e9;border-radius:12px;padding:2px 12px}
+@media(min-width:520px){main{padding-left:24px;padding-right:24px}.welcome{padding:34px 27px}}
