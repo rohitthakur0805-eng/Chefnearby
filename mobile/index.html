@@ -17,7 +17,6 @@
 <div class="service-search"><input id="serviceSearch" type="search" placeholder="Search chefs, cooks, cleaning, beauty…" aria-label="Search services"></div>
 <div class="service-filters" id="serviceFilters"><button type="button" class="filter-chip active" data-filter="all">All</button><button type="button" class="filter-chip" data-filter="culinary">Chef & cooking</button><button type="button" class="filter-chip" data-filter="events">Events</button><button type="button" class="filter-chip" data-filter="home">Home care</button><button type="button" class="filter-chip" data-filter="beauty">Beauty</button></div>
 <div id="serviceGrid" class="service-grid"></div>
-<div class="promo"><div><small>ARE YOU A PROFESSIONAL?</small><h3>Work on your schedule.</h3><p>Join ChefNearby and receive service opportunities.</p><button class="light-btn" data-go="partnerScreen">Apply to join →</button></div><div class="promo-icon">👨‍🍳</div></div>
 <div class="steps"><small>HOW IT WORKS</small><h2>Booking made simple</h2><div class="step"><b>01</b><div><strong>Choose a service</strong><p>Tell us what you need and when.</p></div></div><div class="step"><b>02</b><div><strong>Get a confirmed quote</strong><p>Our team checks availability and shares pricing.</p></div></div><div class="step"><b>03</b><div><strong>Confirm securely</strong><p>Pay the approved advance directly through Razorpay inside ChefNearby.</p></div></div></div>
 </section>
 <section id="bookingScreen" class="screen">
@@ -47,18 +46,6 @@
 <p class="fine-print">Payments are verified on ChefNearby's server against Razorpay. Your booking is confirmed only after successful verification.</p>
 </div>
 </div>
-</section>
-<section id="partnerScreen" class="screen">
-<div class="page-heading"><small>JOIN OUR NETWORK</small><h1>Build your work around life.</h1><p>Apply as a chef, cook or home-service professional. Our team reviews every application.</p></div>
-<form id="partnerForm" class="form-card">
-<label>Full name<input id="partnerName" required placeholder="Your full name"></label>
-<div class="two-fields"><label>Phone<input id="partnerPhone" type="tel" required placeholder="WhatsApp number"></label><label>City<input id="partnerCity" value="Bengaluru" required></label></div>
-<div class="two-fields"><label>Role<select id="partnerRole"><option>Chef</option><option>Home Cook</option><option>Daily Cook</option><option>Bartender</option><option>Waiter / Server</option><option>Babysitter / Nanny</option><option>Cleaner</option><option>Decorator</option><option>Driver</option><option>Kitchen Helper</option><option>Dishwasher</option><option>Makeup Artist</option><option>Photographer</option><option>Butler</option><option>Other</option></select></label><label>Experience<input id="partnerExperience" required placeholder="e.g. 5 years"></label></div>
-<label>Speciality / skills<input id="partnerSkills" required placeholder="e.g. Indian, Chinese, Continental"></label>
-<label>Preferred work areas<input id="partnerAreas" placeholder="Areas separated by commas"></label>
-<label>About your experience<textarea id="partnerDetails" rows="3" placeholder="Tell us about your work…"></textarea></label>
-<button class="primary-btn" type="submit" id="partnerSubmit">Submit application <span>→</span></button><div id="partnerStatus" class="status" aria-live="polite"></div>
-</form>
 </section>
 <section id="accountScreen" class="screen">
 <div class="page-heading"><small>YOUR ACCOUNT</small><h1>Your ChefNearby.</h1><p>Sign in with your mobile number to manage your profile, addresses and bookings.</p></div>
@@ -113,7 +100,7 @@
 <div class="account-links"><a href="https://rohitthakur0805-eng.github.io/Chefnearby/privacy.html" target="_blank">Privacy policy ↗</a><a href="https://rohitthakur0805-eng.github.io/Chefnearby/terms.html" target="_blank">Terms & conditions ↗</a><span>App version 1.1 · ChefNearby</span></div>
 </section>
 </main>
-<nav class="tabbar"><button class="tab active" data-tab="homeScreen"><i>⌂</i><span>Home</span></button><button class="tab" data-tab="bookingScreen"><i>＋</i><span>Book</span></button><button class="tab" data-tab="partnerScreen"><i>♧</i><span>Join us</span></button><button class="tab" data-tab="accountScreen"><i>☻</i><span>Account</span></button></nav>
+<nav class="tabbar"><button class="tab active" data-tab="homeScreen"><i>⌂</i><span>Home</span></button><button class="tab" data-tab="bookingScreen"><i>＋</i><span>Book</span></button><button class="tab" data-tab="accountScreen"><i>☻</i><span>Account</span></button></nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
 <script type="module" src="./app.js"></script>
