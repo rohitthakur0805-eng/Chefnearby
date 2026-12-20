@@ -1,0 +1,37 @@
+name: ChefNearby Partner Android build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'partner-app/**'
+      - '.github/workflows/partner-android-build.yml'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: partner-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        run: npm install
+      - name: Build partner web app
+        run: npm run build
+      - name: Add Android platform and sync
+        run: npx cap add android && npx cap sync android
+      - name: Build debug APK
+        working-directory: partner-app/android
+        run: ./gradlew assembleDebug
+      - name: Upload partner APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chefnearby-partner-android-debug
+          path: partner-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
