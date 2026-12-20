@@ -19,6 +19,13 @@
 <div id="serviceGrid" class="service-grid"></div>
 <div class="steps"><small>HOW IT WORKS</small><h2>Booking made simple</h2><div class="step"><b>01</b><div><strong>Choose a service</strong><p>Tell us what you need and when.</p></div></div><div class="step"><b>02</b><div><strong>Get a confirmed quote</strong><p>Our team checks availability and shares pricing.</p></div></div><div class="step"><b>03</b><div><strong>Confirm securely</strong><p>Pay the approved advance directly through Razorpay inside ChefNearby.</p></div></div></div>
 </section>
+<section id="exploreScreen" class="screen">
+<div class="page-heading"><small>CHEFNEARBY KITCHEN</small><h1>Explore cuisines<br><em>& recipes.</em></h1><p>Discover dishes from Indian, Asian, Middle Eastern and global kitchens. Find a dish and book a chef to prepare it at home.</p></div>
+<div class="service-search"><input id="recipeSearch" type="search" placeholder="Search dishes and recipes…" aria-label="Search recipes"></div>
+<div class="service-filters" id="recipeFilters"><button type="button" class="filter-chip active" data-cuisine="all">All cuisines</button></div>
+<div id="recipeGrid" class="recipe-grid"><div class="empty">Loading dishes from ChefNearby kitchen…</div></div>
+<p id="recipeStatus" class="status" aria-live="polite"></p>
+</section>
 <section id="bookingScreen" class="screen">
 <div class="page-heading"><small>BOOK A SERVICE</small><h1>Let's plan your booking.</h1><p>Send a request. Our team will confirm availability and the final quote before payment.</p></div>
 <form id="bookingForm" class="form-card">
@@ -100,7 +107,7 @@
 <div class="account-links"><a href="https://rohitthakur0805-eng.github.io/Chefnearby/privacy.html" target="_blank">Privacy policy ↗</a><a href="https://rohitthakur0805-eng.github.io/Chefnearby/terms.html" target="_blank">Terms & conditions ↗</a><span>App version 1.1 · ChefNearby</span></div>
 </section>
 </main>
-<nav class="tabbar"><button class="tab active" data-tab="homeScreen"><i>⌂</i><span>Home</span></button><button class="tab" data-tab="bookingScreen"><i>＋</i><span>Book</span></button><button class="tab" data-tab="accountScreen"><i>☻</i><span>Account</span></button></nav>
+<nav class="tabbar"><button class="tab active" data-tab="homeScreen"><i>⌂</i><span>Home</span></button><button class="tab" data-tab="exploreScreen"><i>♨</i><span>Explore</span></button><button class="tab" data-tab="bookingScreen"><i>＋</i><span>Book</span></button><button class="tab" data-tab="accountScreen"><i>☻</i><span>Account</span></button></nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
 <script type="module" src="./app.js"></script>
