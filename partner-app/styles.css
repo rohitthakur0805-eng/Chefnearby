@@ -39,3 +39,8 @@ input:not([type=checkbox]):focus{outline:0;border-color:var(--green);box-shadow:
 footer{padding:20px 12px;font-weight:650;letter-spacing:.2px}
 #toast{bottom:calc(20px + env(safe-area-inset-bottom));z-index:20}
 @media(min-width:520px){main{padding:26px 22px}.panel{padding:24px}}
+
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#acceptedPayout{color:var(--green)}
+#myJobs .offer-card{border-left:3px solid var(--green)}
+#myJobs .offer-card>strong{font-size:18px}
