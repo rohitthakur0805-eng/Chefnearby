@@ -1,0 +1,10 @@
+{
+  "appId": "in.chefnearby.partner",
+  "appName": "ChefNearby Partner",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#f6f8f4",
+  "android": {
+    "allowMixedContent": false
+  }
+}
