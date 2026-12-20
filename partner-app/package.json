@@ -1,0 +1,20 @@
+{
+  "name": "chefnearby-partner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ChefNearby Partner Android app",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.2",
+    "vite": "^5.4.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
