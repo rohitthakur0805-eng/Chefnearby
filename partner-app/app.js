@@ -12,7 +12,40 @@ $("registerForm").addEventListener("submit",async e=>{e.preventDefault();const b
 $("available").addEventListener("change",async e=>{const {data:{user}}=await sb.auth.getUser();if(!user){e.target.checked=false;return}const {error}=await sb.rpc("set_website_professional_availability",{p_is_available:e.target.checked});if(error){e.target.checked=!e.target.checked;msg("availabilityStatus","Could not update availability. Please check account permissions.");return} $("availabilityState").textContent=e.target.checked?"Available":"Offline";msg("availabilityStatus","Availability updated.")});
 $("locationForm").addEventListener("submit",async e=>{e.preventDefault();try{const {data:{user}}=await sb.auth.getUser();if(!user)throw Error("Sign in again.");const {error}=await sb.rpc("save_website_professional_location",{p_city_name:$("newCity").value.trim(),p_locality_name:$("newLocality").value.trim(),p_country_code:"IN",p_service_radius_km:Number($("newRadius").value),p_is_primary:$("primaryLocation").checked});if(error)throw error;msg("locationStatus","Service area saved.");await loadLocations()}catch(e){msg("locationStatus",e.message||"Could not save location.")}});
 $("signOut").addEventListener("click",async()=>{await sb.auth.signOut();show("auth");msg("authStatus","Signed out.")});
-async function loadOffers(){const box=$("offers");box.replaceChildren();const {data,error}=await sb.rpc("get_my_website_booking_offers");if(error){box.textContent="Offers could not be loaded: "+error.message;return}if(!data?.length){const el=document.createElement("div");el.className="empty";el.textContent="No booking offers yet. Keep your profile available for new opportunities.";box.append(el);return}data.forEach(o=>{const card=document.createElement("article");card.className="offer-card";const title=document.createElement("b");title.textContent=o.service_name||"Service booking";const meta=document.createElement("p");meta.textContent=[o.city,o.locality,new Date(o.booking_date+"T00:00:00").toLocaleDateString("en-IN"),String(o.start_time||"").slice(0,5),o.guest_count+" guests"].filter(Boolean).join(" · ");const payout=document.createElement("strong");payout.textContent=(o.currency_code==="INR"?"₹":(o.currency_code||"")+" ")+Number(o.estimated_payout||0).toLocaleString("en-IN");const status=document.createElement("small");status.textContent="Status: "+o.offer_status+(o.expires_at?" · Expires "+new Date(o.expires_at).toLocaleString("en-IN"):"");card.append(title,meta,payout,status);if(o.offer_status==="pending"){const btn=document.createElement("button");btn.className="primary";btn.type="button";btn.textContent="Accept booking";btn.addEventListener("click",async()=>{btn.disabled=true;btn.textContent="Accepting…";const {data,error}=await sb.rpc("accept_website_booking_offer",{p_offer_id:o.offer_id});if(error){msg("offersStatus",error.message);btn.disabled=false;btn.textContent="Accept booking";return}if(!data){msg("offersStatus","This offer is no longer available.");}else{msg("offersStatus","Booking accepted successfully.");}await loadOffers()});card.append(btn)}box.append(card)})}
+async function loadOffers(){
+ const box=$("offers"),jobs=$("myJobs");box.replaceChildren();jobs.replaceChildren();
+ const {data,error}=await sb.rpc("get_my_website_booking_offers");
+ if(error){box.textContent="Offers could not be loaded: "+error.message;jobs.textContent="Accepted jobs are unavailable until the offer feed is accessible.";return}
+ const rows=Array.isArray(data)?data:[];
+ const pending=rows.filter(o=>o.offer_status==="pending");
+ const accepted=rows.filter(o=>["accepted","assigned","in_progress","confirmed","completed"].includes(String(o.offer_status||"").toLowerCase()));
+ $("acceptedJobsCount").textContent=String(accepted.length);
+ const total=accepted.reduce((sum,o)=>sum+Number(o.estimated_payout||0),0);
+ $("acceptedPayout").textContent="₹"+total.toLocaleString("en-IN",{maximumFractionDigits:0});
+ const makeCard=(o,isJob)=>{
+  const card=document.createElement("article");card.className="offer-card";
+  const title=document.createElement("b");title.textContent=o.service_name||"Service booking";
+  const meta=document.createElement("p");meta.textContent=[o.city,o.locality,o.booking_date?new Date(o.booking_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"",String(o.start_time||"").slice(0,5),o.guest_count?o.guest_count+" guests":""].filter(Boolean).join(" · ");
+  const payout=document.createElement("strong");payout.textContent=(o.currency_code==="INR"?"₹":(o.currency_code||"")+" ")+Number(o.estimated_payout||0).toLocaleString("en-IN");
+  const status=document.createElement("small");status.textContent="Status: "+o.offer_status+(o.expires_at&&!isJob?" · Expires "+new Date(o.expires_at).toLocaleString("en-IN"):"");
+  card.append(title,meta,payout,status);
+  if(!isJob&&o.offer_status==="pending"){
+   const btn=document.createElement("button");btn.className="primary";btn.type="button";btn.textContent="Accept booking";
+   btn.addEventListener("click",async()=>{
+    btn.disabled=true;btn.textContent="Accepting…";
+    const {data,error}=await sb.rpc("accept_website_booking_offer",{p_offer_id:o.offer_id});
+    if(error){msg("offersStatus",error.message);btn.disabled=false;btn.textContent="Accept booking";return}
+    if(!data){msg("offersStatus","This offer is no longer available.");}
+    else{msg("offersStatus","Booking accepted successfully. It is now in My accepted jobs.");}
+    await loadOffers();
+   });card.append(btn);
+  }
+  return card;
+ };
+ if(pending.length){pending.forEach(o=>box.append(makeCard(o,false)))}else{const el=document.createElement("div");el.className="empty";el.textContent="No new booking offers right now. Keep your profile available for opportunities.";box.append(el)}
+ if(accepted.length){accepted.forEach(o=>jobs.append(makeCard(o,true)))}else{const el=document.createElement("div");el.className="empty";el.textContent="No accepted jobs yet. When you accept an offer, it will appear here.";jobs.append(el)}
+ msg("offersStatus",rows.length?rows.length+" booking offer(s) found.":"");
+}
 $("refreshOffers").addEventListener("click",loadOffers);
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 sb.auth.getSession().then(({data})=>{if(data.session)loadAccount(data.session.user).catch(e=>{show("auth");msg("authStatus",e.message)})});
