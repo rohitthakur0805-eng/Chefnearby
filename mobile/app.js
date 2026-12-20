@@ -1,4 +1,4 @@
-const [CFG={url:"https://oahnbjpiqrdrqnzfpges.supabase.co",key:"sb_publishable_ktr08DmYNTXjPHfWRi_EmA_ywYfmeyV",whatsapp:"917987142929"};
+const CFG={url:"https://oahnbjpiqrdrqnzfpges.supabase.co",key:"sb_publishable_ktr08DmYNTXjPHfWRi_EmA_ywYfmeyV",whatsapp:"917987142929"};
 const FN=CFG.url+"/functions/v1/";
 const headers={"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key};
 const SERVICES=[
