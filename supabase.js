@@ -93,6 +93,8 @@
       const notes = value('notes');
       const occasion = value('occasion');
       const date = dateValue();
+      const { data: authData } = await getClient().auth.getSession();
+      if (!authData.session) throw new Error('Please verify your mobile OTP before sending a booking request.');
       const serviceCategoryId = await resolveServiceCategoryId(service);
       const time = value('bookingTime') || '19:00';
       const rawGuests = value('bguests');
@@ -137,7 +139,7 @@
         p_customer_notes: customerNotes
       };
 
-      const { data, error } = await getClient().rpc('submit_website_booking_request', payload);
+      const { data, error } = await getClient().rpc('submit_authenticated_website_booking_request', payload);
       if (error) {
         console.error('ChefNearby booking RPC failed:', error);
         if (/function .*submit_website_booking_request.*not found|schema cache/i.test(error.message || '')) {
