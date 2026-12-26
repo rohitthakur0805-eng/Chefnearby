@@ -158,7 +158,7 @@
         throw new Error((data && data.message) || 'The booking was not confirmed by the database. Please try again.');
       }
 
-      trackEvent('booking_request_submitted', { service_name: service, city: city, guest_count: guests });
+      trackEvent('booking_request', { service_name: service, city: city, guest_count: guests });
       trackEvent('generate_lead', { lead_type: 'booking_request', service_name: service, city: city });
       const message = 'Hi ChefNearby, I submitted a booking request. Booking ID: ' + data.booking_id +
         '. Name: ' + name + '. Service: ' + service + '. City: ' + city + '. Area: ' + area + '. Date: ' + date +
