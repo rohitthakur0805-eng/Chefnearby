@@ -1,5 +1,5 @@
 const BASE = 'https://chefnearby.in';
-const PRIVATE_PATHS = ['/admin/', '/customer/', '/staff/dashboard.html'];
+const PRIVATE_PATHS = ['/admin/', '/customer/', '/staff/dashboard.html', '/pay/'];
 const CONCURRENCY = 8;
 const failures = [];
 const rows = [];
