@@ -3,6 +3,13 @@
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const config=window.CHEFNEARME||{};
+const ga4Id=String(config.ga4MeasurementId||'').trim();
+if(/^G-[A-Z0-9]+$/.test(ga4Id)){
+ window.dataLayer=window.dataLayer||[];
+ window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
+ const gaScript=document.createElement('script');gaScript.async=true;gaScript.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(ga4Id);document.head.appendChild(gaScript);
+ window.gtag('js',new Date());window.gtag('config',ga4Id,{send_page_view:true});
+}
 const dict={
 en:{home:'Home',services:'Services',staff:'For Professionals',hire:'Hire Staff',blog:'Guides & Blog',customer:'Customer Area',book:'Book a Service',assistant:'ChefNearby Assistant',welcome:'Hi! Ask me for recipes, ingredients, cooking methods, menus, chef bookings, staff registration or hiring help.',send:'Send',thinking:'Thinking…',fallback:'The assistant is temporarily unavailable. Please try again shortly, or use the Book a Service form to submit your request.',help:'Ask about services, booking, jobs or payments…'},
 hi:{home:'होम',services:'सर्विसेज़',staff:'प्रोफेशनल के लिए',hire:'स्टाफ हायर करें',blog:'गाइड और ब्लॉग',customer:'कस्टमर एरिया',book:'सर्विस बुक करें',assistant:'ChefNearby सहायक',welcome:'नमस्ते! रेसिपी, सामग्री, बनाने का तरीका, मेन्यू, शेफ बुकिंग, स्टाफ रजिस्ट्रेशन या हायरिंग के बारे में पूछिए।',send:'भेजें',thinking:'जवाब तैयार हो रहा है…',fallback:'AI सहायक अभी अस्थायी रूप से उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें या Book a Service फॉर्म से रिक्वेस्ट भेजें।',help:'सर्विस, बुकिंग, काम या पेमेंट के बारे में पूछें…'},
