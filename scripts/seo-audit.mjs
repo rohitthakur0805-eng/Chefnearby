@@ -1,13 +1,24 @@
 const BASE = 'https://chefnearby.in';
 const PRIVATE_PATHS = ['/admin/', '/customer/', '/staff/dashboard.html', '/pay/'];
-const CONCURRENCY = 8;
+const CONCURRENCY = 4;
 const failures = [];
 const rows = [];
 const internalLinks = new Set();
 
 async function get(url) {
-  const response = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'ChefNearby-SEO-Audit/1.0' } });
-  return { response, body: await response.text() };
+  let last = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'ChefNearby-SEO-Audit/1.0' } });
+      const body = await response.text();
+      last = { response, body };
+      if (response.status < 500 && response.status !== 429) return last;
+    } catch (error) {
+      if (attempt === 3) throw error;
+    }
+    if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+  }
+  return last;
 }
 async function pool(items, limit, worker) {
   const out = new Array(items.length); let next = 0;
