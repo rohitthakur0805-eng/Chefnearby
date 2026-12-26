@@ -13,6 +13,9 @@ on:
     - cron: '15 2 * * 1'
 permissions:
   contents: read
+concurrency:
+  group: chefnearby-seo-audit
+  cancel-in-progress: true
 jobs:
   audit:
     runs-on: ubuntu-latest
