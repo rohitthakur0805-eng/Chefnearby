@@ -179,12 +179,30 @@
       const certifications = String(item.certifications || '').trim();
       const portfolioUrl = String(item.portfolioUrl || '').trim();
       const expectedRate = String(item.expectedRate || '').trim();
+      const cvFile = item.cvFile || null;
+      let cvFilePath = null;
+      let cvFileName = null;
 
       if (!name || !city || !role || !experience || !speciality) {
         throw new Error('Please complete all required professional application fields.');
       }
       if (!/^[+]?\d{10,15}$/.test(phone)) {
         throw new Error('Please enter a valid phone number (10–15 digits).');
+      }
+
+      if (cvFile) {
+        const extension = String(cvFile.name || '').split('.').pop().toLowerCase();
+        const mimeByExtension = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+        if (!mimeByExtension[extension]) throw new Error('Please upload a PDF, DOC or DOCX CV.');
+        if (cvFile.size > 5 * 1024 * 1024) throw new Error('CV must be 5 MB or smaller.');
+        const safeName = String(cvFile.name).replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100);
+        cvFilePath = crypto.randomUUID() + '/' + Date.now() + '-' + safeName;
+        cvFileName = safeName;
+        const { error: uploadError } = await getClient().storage.from('chefnearby-cv-private').upload(cvFilePath, cvFile, {
+          contentType: mimeByExtension[extension],
+          upsert: false
+        });
+        if (uploadError) throw new Error('CV upload failed: ' + uploadError.message);
       }
 
       const { error } = await getClient().from('professional_applications').insert({
@@ -200,7 +218,10 @@
         preferred_languages: preferredLanguages.map(x => String(x).trim()).filter(Boolean).slice(0, 10),
         certifications: certifications || null,
         portfolio_url: portfolioUrl || null,
-        expected_rate: expectedRate || null
+        expected_rate: expectedRate || null,
+        cv_file_path: cvFilePath,
+        cv_file_name: cvFileName,
+        cv_uploaded_at: cvFilePath ? new Date().toISOString() : null
       });
       if (error) {
         console.error('ChefNearby professional application failed:', error);
