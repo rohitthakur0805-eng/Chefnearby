@@ -1,5 +1,13 @@
 name: ChefNearby SEO audit
 on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'scripts/seo-audit.mjs'
+      - '.github/workflows/seo-audit.yml'
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
@@ -26,5 +34,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Allow GitHub Pages deployment to finish
+        if: ${{ github.event_name == 'push' }}
+        run: sleep 90
       - name: Audit all sitemap pages, private pages and internal links
         run: node scripts/seo-audit.mjs
