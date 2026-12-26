@@ -1,13 +1,9 @@
 name: ChefNearby SEO audit
 on:
-  push:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
     branches: [main]
-    paths:
-      - '**/*.html'
-      - 'sitemap.xml'
-      - 'robots.txt'
-      - 'scripts/seo-audit.mjs'
-      - '.github/workflows/seo-audit.yml'
   workflow_dispatch:
   schedule:
     - cron: '15 2 * * 1'
@@ -18,11 +14,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   audit:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout
+      - name: Checkout deployed commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
