@@ -24,6 +24,10 @@
     return el ? el.value.trim() : '';
   }
 
+  function trackEvent(name, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  }
+
   function guestCount(raw) {
     const match = String(raw || '').match(/\d+/);
     const count = match ? Number(match[0]) : 1;
@@ -154,6 +158,8 @@
         throw new Error((data && data.message) || 'The booking was not confirmed by the database. Please try again.');
       }
 
+      trackEvent('booking_request_submitted', { service_name: service, city: city, guest_count: guests });
+      trackEvent('generate_lead', { lead_type: 'booking_request', service_name: service, city: city });
       const message = 'Hi ChefNearby, I submitted a booking request. Booking ID: ' + data.booking_id +
         '. Name: ' + name + '. Service: ' + service + '. City: ' + city + '. Area: ' + area + '. Date: ' + date +
         '. Time: ' + time + '. Guests: ' + guests + '. Cuisine: ' + (cuisine || 'Not specified') +
@@ -228,6 +234,7 @@
         throw new Error('Your application could not be saved. Please try again or contact ChefNearby on WhatsApp.');
       }
 
+      trackEvent('partner_application_submitted', { city: city, role: role, has_cv: !!cvFile });
       const message = 'Hi ChefNearby, I submitted a partner application. Name: ' + name +
         '. Phone: ' + phone + '. City: ' + city + '. Role: ' + role +
         '. Experience: ' + experience + '. Speciality: ' + speciality +
