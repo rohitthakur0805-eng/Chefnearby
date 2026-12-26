@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /staff/dashboard.html
+
+# Private pages use noindex directives; allow crawlers to read those directives.
 Sitemap: https://chefnearby.in/sitemap.xml
