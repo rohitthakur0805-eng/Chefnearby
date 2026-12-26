@@ -17,21 +17,23 @@ async function pool(items, limit, worker) {
   return out;
 }
 function meta(html, name, attr = 'name') {
-  const re = new RegExp('<meta\\b(?=[^>]*\\b' + attr + '=["\\']' + name + '["\\'])[^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>', 'i');
-  return html.match(re)?.[1] || '';
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const key = tag.match(new RegExp('\\b' + attr + '="([^"]+)"', 'i'))?.[1];
+    if (key && key.toLowerCase() === name.toLowerCase()) return tag.match(/\bcontent="([^"]*)"/i)?.[1] || '';
+  }
+  return '';
 }
 function canonical(html) {
-  return html.match(/<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*\\bhref=["']([^"']+)["'][^>]*>/i)?.[1] || '';
+  return html.match(/<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="([^"]+)"/i)?.[1] || '';
 }
 function links(html, pageUrl) {
-  const found = []; const re = /<a\\b[^>]*\\bhref=["']([^"']+)["'][^>]*>/gi; let m;
+  const found = []; const re = /<a\b[^>]*\bhref="([^"]+)"/gi; let m;
   while ((m = re.exec(html))) {
     try {
       const u = new URL(m[1], pageUrl);
-      if (u.protocol === 'http:' || u.protocol === 'https:') {
-        if (u.hostname === 'chefnearby.in' || u.hostname === 'www.chefnearby.in') {
-          u.hash = ''; found.push(u.href); internalLinks.add(u.href);
-        }
+      if ((u.protocol === 'http:' || u.protocol === 'https:') && (u.hostname === 'chefnearby.in' || u.hostname === 'www.chefnearby.in')) {
+        u.hash = ''; found.push(u.href); internalLinks.add(u.href);
       }
     } catch {}
   }
@@ -41,7 +43,7 @@ const robotsResult = await get(BASE + '/robots.txt');
 const sitemapResult = await get(BASE + '/sitemap.xml');
 if (!robotsResult.response.ok) failures.push('robots.txt HTTP ' + robotsResult.response.status);
 if (!sitemapResult.response.ok) failures.push('sitemap.xml HTTP ' + sitemapResult.response.status);
-const urls = [...sitemapResult.body.matchAll(/<loc>([^<]+)<\\/loc>/g)].map(m => m[1].trim());
+const urls = [...sitemapResult.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
 if (!urls.length) failures.push('Sitemap has no URL entries');
 if (urls.some(u => PRIVATE_PATHS.some(p => new URL(u).pathname.startsWith(p)))) failures.push('Private URL found in sitemap');
 const privateUrls = PRIVATE_PATHS.map(p => BASE + p);
@@ -51,20 +53,21 @@ await pool(allUrls, CONCURRENCY, async url => {
   try {
     const { response, body } = await get(url);
     const isPrivate = PRIVATE_PATHS.some(p => new URL(url).pathname.startsWith(p));
-    const title = body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || '';
+    const title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || '';
     const description = meta(body, 'description');
     const robots = meta(body, 'robots').toLowerCase();
     const canon = canonical(body);
     const resolvedCanonical = canon ? new URL(canon, url).href : '';
-    const imageCount = (body.match(/<img\\b/gi) || []).length;
-    const missingAlt = [...body.matchAll(/<img\\b([^>]*)>/gi)].filter(m => !/\\balt=["'][^"']*["']/i.test(m[1])).length;
+    const imageCount = (body.match(/<img\b/gi) || []).length;
+    const missingAlt = [...body.matchAll(/<img\b([^>]*)>/gi)].filter(m => !/\balt="[^"]*"/i.test(m[1])).length;
     const pageLinks = links(body, url);
-    const jsonLd = [...body.matchAll(/<script[^>]+type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+    const jsonLd = [...body.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
     let invalidJsonLd = 0;
     for (const item of jsonLd) { try { JSON.parse(item[1]); } catch { invalidJsonLd++; } }
     const row = { url, status: response.status, finalUrl: response.url, title: !!title, description: !!description, canonical: resolvedCanonical, robots: robots || '(default indexable)', images: imageCount, missingAlt, internalLinks: pageLinks.length, jsonLd: jsonLd.length, invalidJsonLd, private: isPrivate };
     rows.push(row);
     if (!response.ok) failures.push(url + ' returned HTTP ' + response.status);
+    if (response.url !== url) failures.push(url + ' redirected to ' + response.url);
     if (isPrivate) {
       if (!robots.includes('noindex')) failures.push(url + ' is private but missing noindex');
     } else {
@@ -106,10 +109,10 @@ const summary = [
   '',
   '## Issues',
   ...(failures.length ? failures.map(x=>'- '+x) : ['- No critical issues detected.'])
-].join('\\n');
+].join('\n');
 if (process.env.GITHUB_STEP_SUMMARY) {
   const fs = await import('node:fs/promises');
-  await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\\n');
+  await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
 }
 console.log(summary);
 if (failures.length) process.exitCode = 1;
