@@ -94,9 +94,19 @@ document.addEventListener('DOMContentLoaded',()=>{
    const card=el('div','card');card.style.margin='0';card.append(el('p','help',label),el('h2',null,error?'—':String(count??0)));host.append(card);
   }
  }
+ async function showAdminLogin(message){
+  await client.auth.signOut({scope:'local'});
+  workspace.classList.add('hide');loginPanel.classList.remove('hide');
+  document.getElementById('adminPassword').value='';
+  status.textContent=message;
+ }
  async function openAdminSession(user){
-  const {data:p,error:pe}=await client.from('profiles').select('role,full_name').eq('id',user.id).single();
-  if(pe||!p||p.role!=='admin'){await client.auth.signOut();status.textContent='This email is authenticated but does not have the admin role. Use the authorized owner account.';return;}
+  const {data:p,error:pe}=await client.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();
+  if(pe||!p||p.role!=='admin'){
+   const detail=pe?' Profile check failed: '+pe.message:(!p?' No matching profile row was found for this login.':' Current profile role is "'+p.role+'".');
+   await showAdminLogin('Signed in as '+(user.email||'unknown account')+', but admin access was not granted.'+detail+' Sign in with musclescheffood@gmail.com.');
+   return;
+  }
   status.textContent='Admin access confirmed for '+user.email+'.';
   document.getElementById('adminWelcome').textContent='Welcome, '+(p.full_name||user.email);
   loginPanel.classList.add('hide');workspace.classList.remove('hide');await refresh();
